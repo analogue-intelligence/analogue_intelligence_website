@@ -20,7 +20,7 @@ export class RoomCard {
   show(room) {
     this.nameEl.textContent = room.name;
     this.blurbEl.textContent = room.blurb ?? room.purpose ?? '';
-    this.el.style.setProperty('--accent', room.accent ?? '#c9a24a');
+    this.el.style.setProperty('--accent', room.accent ?? '#b9e3b0');
     this.el.classList.remove('on'); void this.el.offsetWidth;
     this.el.classList.add('on');
     clearTimeout(this._timer);

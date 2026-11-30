@@ -12,11 +12,13 @@ import { M, box, cyl, paint, surface, textPlate } from './materials.js';
 // -----------------------------------------------------------------------------
 
 const STYLES = {
-  entrance: { leaf: '#5b4026', frame: '#3a2a1a', glass: '#cbb27a', panels: true },
-  interior: { leaf: '#6a4a2c', frame: '#3a2a1a', glass: '#c9b78a', panels: true },
-  lab: { leaf: '#7d858c', frame: '#4a5058', glass: '#93b6c4', panels: false, steel: true },
-  studio: { leaf: '#9a5a6c', frame: '#4a3320', glass: null, panels: false },
-  library: { leaf: '#6d4a2a', frame: '#3a2a1a', glass: null, panels: true },
+  entrance: { leaf: '#3b275a', frame: '#271b39', glass: '#9b7cc9', panels: true },
+  interior: { leaf: '#452e68', frame: '#271b39', glass: '#a48cc7', panels: true },
+  lab: { leaf: '#7c7b8e', frame: '#4c4b57', glass: '#7ed0d9', panels: false, steel: true },
+  // the partners + sponsors door: violet leaf in a yellow frame, so it reads
+  // as a door from the far end of the hall
+  studio: { leaf: '#9e6fd8', frame: '#f4d23c', glass: '#b9e3b0', panels: false },
+  library: { leaf: '#452c6b', frame: '#271b39', glass: null, panels: true },
 };
 
 export class Door {
@@ -100,7 +102,7 @@ export class Door {
       }
 
       // handle
-      const handle = cyl(0.05, 0.05, 0.4, M.metal('#b08d46', 0.35), 8);
+      const handle = cyl(0.05, 0.05, 0.4, M.metal('#7149ad', 0.35), 8);
       handle.rotation.x = Math.PI / 2;
       handle.position.set(
         spec.axis === 'z' ? inward * (leafW - 0.32) : 0.16, spec.h * 0.45,
@@ -126,7 +128,9 @@ export class Door {
     const dz = playerPos.z - this.worldCenter.z;
     const dy = Math.abs(playerPos.y - this.spec.y);
     const near = Math.hypot(dx, dz) < 5.2 && dy < 3;
-    this.targetOpen = (near && !this.locked) ? 1 : 0;
+    // a propped door stands open all the time: the plainest way to say
+    // "you can come in"
+    this.targetOpen = ((near || this.spec.propped) && !this.locked) ? 1 : 0;
     this.open += (this.targetOpen - this.open) * Math.min(dt * 3.4, 1);
     const a = this.open * 1.85;
     for (const l of this.leaves) l.pivot.rotation.y = a * l.dir;
@@ -145,8 +149,8 @@ export class Door {
 export function shopSign(text, sub) {
   const g = new THREE.Group();
   const t = textPlate([text, sub], {
-    w: 1400, h: 340, bg: '#2a2018', border: '#b08d46', borderWidth: 9,
-    color: '#e7d7b0', size: 104, pad: 90, font: '"Syne", Georgia, serif',
+    w: 1400, h: 340, bg: '#1f182a', border: '#7149ad', borderWidth: 9,
+    color: '#ded9c9', size: 104, pad: 90, font: '"Bitcount Prop Single", sans-serif',
   });
   // 6.0 wide is the largest that still fits: the header between the 5.6-unit
   // doorway and the 8-unit wall top is only 2.4 units, and the board plus its
@@ -155,10 +159,10 @@ export function shopSign(text, sub) {
   const board = box(W, H, 0.16, new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }));
   g.add(board);
 
-  const bar = box(W + 0.7, 0.12, 0.12, M.metal('#3f3b36', 0.55));
+  const bar = box(W + 0.7, 0.12, 0.12, M.metal('#37363f', 0.55));
   bar.position.y = H / 2 + 0.52; g.add(bar);
   for (const s of [-1, 1]) {
-    const chain = box(0.06, 0.52, 0.06, M.metal('#3f3b36', 0.55));
+    const chain = box(0.06, 0.52, 0.06, M.metal('#37363f', 0.55));
     chain.position.set(s * (W / 2 - 0.5), H / 2 + 0.26, 0); g.add(chain);
   }
   g.userData.height = H + 1.04;                 // board plus its hanging gear

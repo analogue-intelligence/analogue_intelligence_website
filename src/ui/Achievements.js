@@ -42,7 +42,7 @@ export const ACHIEVEMENTS = [
   { id: 'read_first', icon: '◉', title: 'Curious', hint: 'Read anything at all' },
   { id: 'read_10', icon: '◎', title: 'Thorough', hint: 'Read ten things' },
   { id: 'read_all', icon: '✦', title: 'Read the room', hint: 'Read everything in the building' },
-  { id: 'read_projects', icon: '⬡', title: 'The three projects', hint: 'Read every exhibit in the Hall of Fame' },
+  { id: 'read_projects', icon: '⬡', title: 'All the projects', hint: 'Read every exhibit in the Hall of Fame' },
 
   // --- people -------------------------------------------------------------
   { id: 'talk_first', icon: '☺', title: 'Said hello', hint: 'Talk to somebody' },

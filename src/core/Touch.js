@@ -1,17 +1,17 @@
 import { IS_TOUCH } from './Input.js';
 
 // -----------------------------------------------------------------------------
-// Touch.js — the phone (and the drag pad everyone gets).
+// Touch.js — the phone.
 //
 // The desktop build assumes three things a phone does not have: a keyboard for
 // movement, a hover state for "what am I pointing at", and a cursor precise
 // enough to hit a plinth from across a room. Everything here replaces one of
 // those without removing anything.
 //
-//   · drag to walk: put a finger down anywhere on the world and slide — up is
-//     forward, down is back, sideways turns. A ring appears under the finger
-//     so you can see how hard you are pushing. (Input.js does the driving;
-//     this file only draws it. A mouse drag works the same way on a laptop.)
+//   · a thumbstick: put a thumb down on the left half of the screen and
+//     slide. A ring appears under it so you can see how hard you are pushing.
+//     Dragging on the right half looks around. (Input.js does the driving;
+//     this file only draws the ring.)
 //   · a large action button carrying the E key, labelled with what it will act
 //     on, so "what am I pointing at" is answered before you press
 //   · pinch to pull the camera in or out
@@ -31,8 +31,8 @@ export class TouchControls {
     this.onAction = () => {};
     this.onKey = () => {};
 
-    // The drag pad is drawn for every pointer type, so a laptop user who
-    // drags with the mouse sees the same thing a phone user does.
+    // The ring under the thumb. Input only asks for it for a touch on the left
+    // half; a mouse drag looks around instead and draws nothing.
     this.pad = document.createElement('div');
     this.pad.className = 'drag-pad';
     this.pad.hidden = true;
@@ -164,8 +164,8 @@ export class TouchControls {
     this.actionBtn.disabled = !has;
     this.verbEl.textContent = has ? (kind === 'npc' ? 'talk to' : 'read') : 'look';
     this.targetEl.textContent = has ? label : 'nothing nearby';
-    this.actionBtn.style.setProperty('--accent', accent ?? '#c9a24a');
+    this.actionBtn.style.setProperty('--accent', accent ?? '#b9e3b0');
   }
 
   show(v) { if (this.active) this.el.classList.toggle('hidden', !v); }
-}
+}

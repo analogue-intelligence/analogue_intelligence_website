@@ -60,7 +60,7 @@ export class Intro {
         <div class="intro-sub">${SUBTITLE}</div>
         <div class="intro-hint">Walk with <b>W A S D</b> or the <b>arrow keys</b></div>
       </div>
-      <button class="intro-skip">skip →</button>
+      <button class="intro-skip">Skip</button>
     `;
     root.appendChild(this.el);
     this.el.querySelector('.intro-skip').addEventListener('click', () => this.finish());

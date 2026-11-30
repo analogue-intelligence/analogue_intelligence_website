@@ -18,43 +18,43 @@ import { tex, texPair } from './textures.js';
 // the sun coming through the glass and dragged every room back towards evening.
 export const PALETTE = {
   // paper & ink
-  ash: '#f2ebda',
-  bone: '#ded4bf',
-  ink: '#1e1811',
-  soot: '#2e2720',
+  ash: '#f1f0ea',
+  bone: '#dcd9d0',
+  ink: '#16111e',
+  soot: '#251c32',
 
   // warm side
-  ochre: '#c9a24a',
-  amber: '#e0a13c',
-  brass: '#b08d46',
-  rust: '#a8452f',
-  clay: '#8a5638',
-  lamp: '#ffd9a0',
+  ochre: '#f2cd2c',
+  amber: '#f2cd2c',
+  brass: '#7149ad',
+  rust: '#2f49a8',
+  clay: '#593a88',
+  lamp: '#e9e1c5',
 
   // cool side
-  verdigris: '#3e6b62',
-  pine: '#2f4a44',
-  slate: '#6a6558',
-  steel: '#7c8794',
-  night: '#241d16',
+  verdigris: '#4e8849',
+  pine: '#3c6939',
+  slate: '#5b5969',
+  steel: '#807e92',
+  night: '#1b1525',
 
   // accents, used sparingly
-  violet: '#6b4a78',
-  rose: '#9a5a86',
-  moss: '#5e6b3e',
+  violet: '#5c3a88',
+  rose: '#7349ab',
+  moss: '#4e8849',
 
   // timber
-  oak: '#8a6236',
-  walnut: '#4a3320',
-  ebony: '#2a2018',
+  oak: '#583888',
+  walnut: '#312149',
+  ebony: '#1f182a',
 };
 
 export const ROOM_LIGHT = {
-  lobby: 0xffd2a0,
-  hall: 0xffe3b8,
-  robotics: 0xcfe3f0,
-  studio: 0xf0c8e0,
-  library: 0xffcf94,
+  lobby: 0xe9e1c5,
+  hall: 0xf0ead7,
+  robotics: 0xcfd6f0,
+  studio: 0xd9c8f0,
+  library: 0xe6dcbd,
 };
 
 // ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@ const cache = new Map();
 
 /**
  * A textured standard material. `map` names a baked texture; `color` tints it.
- *   surface({ map:'plaster', repeat:[4,2], color:'#5d6b62', roughness:1 })
+ *   surface({ map:'plaster', repeat:[4,2], color:'#5d5c6c', roughness:1 })
  */
 export function surface(o = {}) {
   const key = JSON.stringify([o.map, o.repeat, o.color, o.roughness, o.metalness,
@@ -125,7 +125,7 @@ export function paint(color, o = {}) {
   });
 }
 
-export function metalMat(color = '#b9bec4', roughness = 0.42) {
+export function metalMat(color = '#bab9c4', roughness = 0.42) {
   return surface({ map: 'metal', repeat: [1, 1], color, roughness, metalness: 0.55, normalScale: 0.4 });
 }
 
@@ -508,9 +508,9 @@ export function textPlate(text, o = {}) {
   const w = o.w ?? 512, h = o.h ?? 128;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  if (o.bg !== 'transparent') { g.fillStyle = o.bg ?? '#241d18'; g.fillRect(0, 0, w, h); }
+  if (o.bg !== 'transparent') { g.fillStyle = o.bg ?? '#1c1626'; g.fillRect(0, 0, w, h); }
   if (o.border) { g.strokeStyle = o.border; g.lineWidth = o.borderWidth ?? 5; g.strokeRect(8, 8, w - 16, h - 16); }
-  g.fillStyle = o.color ?? '#e7e0d2';
+  g.fillStyle = o.color ?? '#e8e6e0';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const lines = Array.isArray(text) ? text : [text];
   // Shrink to fit rather than overflow. Without this a plate silently clips its
@@ -518,7 +518,7 @@ export function textPlate(text, o = {}) {
   // — which is exactly what happened to the title over the front door.
   let size = o.size ?? Math.floor(h * 0.42);
   const weight = o.weight ?? 700;
-  const face = o.font ?? '"Syne", Georgia, serif';
+  const face = o.font ?? '"Bitcount Prop Single", sans-serif';
   if (o.letterSpacing) g.letterSpacing = o.letterSpacing;
   const inner = w - (o.pad ?? 44);
   const widest = () => {
@@ -545,20 +545,20 @@ export function screenMaterial(lines, o = {}) {
   const w = 512, h = 320;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = o.bg ?? '#0d1418'; g.fillRect(0, 0, w, h);
+  g.fillStyle = o.bg ?? '#090d1c'; g.fillRect(0, 0, w, h);
   g.strokeStyle = o.grid ?? 'rgba(120,200,190,0.16)'; g.lineWidth = 1;
   for (let i = 0; i < w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
   for (let i = 0; i < h; i += 32) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
   if (o.plot) {
-    g.strokeStyle = o.accent ?? '#7fd7c4'; g.lineWidth = 3; g.beginPath();
+    g.strokeStyle = o.accent ?? '#a4dfa0'; g.lineWidth = 3; g.beginPath();
     for (let x = 0; x <= w; x += 8) {
       const y = h * 0.6 - Math.sin(x * 0.02) * 50 - Math.sin(x * 0.061) * 26;
       x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
     }
     g.stroke();
   }
-  g.fillStyle = o.accent ?? '#7fd7c4';
-  g.font = '600 26px "Space Mono", monospace';
+  g.fillStyle = o.accent ?? '#a4dfa0';
+  g.font = '600 26px "Sometype Mono", monospace';
   (lines ?? []).forEach((ln, i) => g.fillText(ln, 24, 44 + i * 34));
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -570,13 +570,13 @@ export function screenMaterial(lines, o = {}) {
 
 // Textured shorthands used repeatedly by the room builders.
 export const M = {
-  floorWood: (rep) => surface({ map: 'wood_floor', repeat: rep, color: '#c9b391', roughness: 0.82 }),
+  floorWood: (rep, tint = '#ece3cb') => surface({ map: 'wood_floor', repeat: rep, color: tint, roughness: 0.82 }),
   floorTile: (rep) => surface({ map: 'tile', repeat: rep, color: '#ffffff', roughness: 0.66 }),
-  floorConcrete: (rep) => surface({ map: 'concrete', repeat: rep, color: '#b9bcc0', roughness: 0.95 }),
-  stone: (rep) => surface({ map: 'stone', repeat: rep, color: '#b7b6b2', roughness: 0.92 }),
+  floorConcrete: (rep) => surface({ map: 'concrete', repeat: rep, color: '#cfd2dc', roughness: 0.95 }),
+  stone: (rep) => surface({ map: 'stone', repeat: rep, color: '#d8d2e6', roughness: 0.92 }),
   plaster: (tint, rep) => surface({ map: 'plaster', repeat: rep ?? [3, 2], color: tint, roughness: 0.98, normalScale: 0.5 }),
-  wood: (tint = '#9a7448', rep = [1, 1]) => surface({ map: 'wood_dark', repeat: rep, color: tint, roughness: 0.78 }),
-  woodLight: (rep = [1, 1]) => surface({ map: 'wood_floor', repeat: rep, color: '#b08b58', roughness: 0.8 }),
+  wood: (tint = '#5a3d94', rep = [1, 1]) => surface({ map: 'wood_dark', repeat: rep, color: tint, roughness: 0.78 }),
+  woodLight: (rep = [1, 1]) => surface({ map: 'wood_floor', repeat: rep, color: '#8c6cc4', roughness: 0.8 }),
   fabric: (tint, rep = [1, 1]) => surface({ map: 'fabric', repeat: rep, color: tint, roughness: 0.98 }),
   rug: (rep = [1, 1]) => surface({ map: 'rug', repeat: rep, color: '#ffffff', roughness: 1 }),
   paper: () => surface({ map: 'paper', repeat: [1, 1], color: '#ffffff', roughness: 0.95 }),

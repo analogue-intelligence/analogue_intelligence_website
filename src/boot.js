@@ -38,39 +38,54 @@ function chooser(previous) {
   const el = document.createElement('div');
   el.className = 'chooser';
   el.innerHTML = `
+    <canvas class="chooser-art" aria-hidden="true"></canvas>
     <div class="chooser-card">
-      <div class="chooser-mark" aria-hidden="true">
-        <img src="./assets/logo.png" alt="" />
+      <div class="chooser-head">
+        <div class="chooser-mark" aria-hidden="true"><img src="./assets/logo.svg" alt="" /></div>
+        <h1>Analogue Intelligence Lab</h1>
+        <p class="chooser-sub">Software, AI and creativity</p>
       </div>
-      <h1>Analogue Intelligence Lab</h1>
-      <p class="chooser-sub">Software, AI, and Creativity</p>
-      <p class="chooser-lead">Two ways to visit. You can switch at any time.</p>
-
-      <div class="chooser-options">
-        <button class="chooser-opt" data-mode="building" type="button">
-          <span class="chooser-kicker">Walk in</span>
-          <span class="chooser-title">The building</span>
-          <span class="chooser-body">Explore a 3D lab room by room: projects on plinths, a workshop, a classroom, a library upstairs. Takes a moment to load.</span>
-          <span class="chooser-go">Enter the building &rarr;</span>
-        </button>
-        <button class="chooser-opt" data-mode="page" type="button">
-          <span class="chooser-kicker">Just read</span>
-          <span class="chooser-title">The page</span>
-          <span class="chooser-body">Everything the building says, written down and in order — the work, the research, the teaching, the people, and how to get in touch.</span>
-          <span class="chooser-go">Read the page &rarr;</span>
-        </button>
+      <div>
+        <div class="chooser-options">
+          <button class="chooser-opt" data-mode="building" type="button">
+            <span class="chooser-kicker">Walk in</span>
+            <span class="chooser-title">The building</span>
+            <span class="chooser-body">Walk through the lab in 3D: the projects, the research lab, the classroom and the library. It takes a moment to load.</span>
+            <span class="chooser-go">Enter the building</span>
+          </button>
+          <button class="chooser-opt" data-mode="page" type="button">
+            <span class="chooser-kicker">Just read</span>
+            <span class="chooser-title">The page</span>
+            <span class="chooser-body">The same information on one page: projects, research, publications, teaching, people, sponsors and contact details.</span>
+            <span class="chooser-go">Read the page</span>
+          </button>
+        </div>
+        <p class="chooser-note">You can switch between the two at any time.</p>
       </div>
-      <p class="chooser-note">The page loads instantly and works on any device. The building is the fun one.</p>
     </div>`;
 
   root.appendChild(el);
   requestAnimationFrame(() => el.classList.add('on'));
 
+  // The tile burst behind the name. Loaded on its own so that a problem with
+  // it can never stop the two doors from working.
+  let art = null;
+  import('./ui/mosaic.js').then(({ mosaic, textRects }) => {
+    const opts = el.querySelector('.chooser-options');
+    art = mosaic(el.querySelector('.chooser-art'), {
+      seed: 7, focus: window.innerWidth < 720 ? [0.7, 0.08] : [0.74, 0.36],
+      avoid: () => textRects(el.querySelector('.chooser-head'), el),
+      // and nothing at all behind the two doors
+      floor: () => opts.getBoundingClientRect().top - 14,
+    });
+  }).catch(() => { /* the doors work without it */ });
+
+
   const pick = (mode) => {
     document.body.classList.remove('choosing');
     el.classList.remove('on');
     el.classList.add('leaving');
-    setTimeout(() => el.remove(), 420);
+    setTimeout(() => { art?.destroy(); el.remove(); }, 420);
     enter(mode);
   };
 
@@ -80,7 +95,12 @@ function chooser(previous) {
   // a returning visitor's last choice is the one under the cursor already
   const first = el.querySelector(`.chooser-opt[data-mode="${previous || 'building'}"]`)
     || el.querySelector('.chooser-opt');
-  first.classList.add('is-last');
+  if (previous) {
+    const tag = document.createElement('span');
+    tag.className = 'chooser-last';
+    tag.textContent = 'Where you went last time';
+    first.insertBefore(tag, first.firstChild);
+  }
   first.focus({ preventScroll: true });
 }
 

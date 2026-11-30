@@ -11,7 +11,9 @@ export const SKIN = [
 ];
 
 export const HAIR_COLOR = [
-  '#1c1712', '#3a2a1c', '#6b4523', '#a8672c', '#c9a24a', '#8d8d92', '#e8e2d4', '#6b4a78',
+  '#1c1712', '#3a2a1c', '#6b4523', '#a8672c', '#d9b25a', '#e8e2d4',
+  // and the lab's own colours, for anyone who wants them
+  '#9e6fd8', '#3fc8d8', '#2b4fd1', '#ef93a4',
 ];
 
 export const HAIR_STYLE = [
@@ -20,21 +22,23 @@ export const HAIR_STYLE = [
   { id: 'bun', label: 'Bun' },
   { id: 'curls', label: 'Curls' },
   { id: 'long', label: 'Long' },
+  { id: 'tails', label: 'Pigtails' },
+  { id: 'puffs', label: 'Puffs' },
   { id: 'shaved', label: 'Shaved' },
 ];
 
-// The blush marks are the entire face, so their colour is a real decision
-// rather than a detail. Warm through cool, all readable against every skin tone.
+// Cheek colour. Warm through cool, all readable against every skin tone.
 export const BLUSH = [
-  '#d66a5e', '#e0885c', '#d4576f', '#b8607e', '#a86a9a', '#6f8fb0', '#5f9a84', '#8a6b52',
+  '#ef93a4', '#e0885c', '#d4576f', '#c6a8ec', '#9e6fd8', '#6f8bea', '#3fc8d8', '#8cc98a',
 ];
 
+// The logo colours and a few deeper shades of them.
 export const COAT = [
-  '#a8452f', '#3e6b62', '#4f6472', '#6b4a78', '#c9822f',
-  '#5e6b3e', '#8a5638', '#2f3439', '#9a5a86', '#c9a24a',
+  '#9e6fd8', '#2b4fd1', '#3fc8d8', '#b9e3b0', '#f4d23c',
+  '#6e45b0', '#16297a', '#1f7f92', '#ef93a4', '#3a3744',
 ];
 
-export const TROUSERS = ['#2c333d', '#4a3a2a', '#3f4a44', '#5a4a5a', '#6b6252', '#22262b'];
+export const TROUSERS = ['#1b1b2a', '#3a2466', '#16297a', '#3a3744', '#6b6557', '#0d0d11'];
 
 export const ACCESSORY = [
   { id: 'none', label: 'None' },

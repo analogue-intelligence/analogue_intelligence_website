@@ -22,7 +22,7 @@ import { ROOMS } from './floorplan.js';
 // threshold and the shroud dissolves, permanently.
 // -----------------------------------------------------------------------------
 
-const SHROUD_COLOR = '#efe6d4';   // paper haze, not a black void
+const SHROUD_COLOR = '#eeece5';   // paper haze, not a black void
 const SHROUD_OPACITY = 0.86;
 // Seconds for a room to come up. At 0.9 the fade took about a second and a
 // half to finish, and for that whole time you were standing inside a room that
@@ -139,19 +139,19 @@ function makeSign(room) {
   const g = c.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle';
   // dark ink on the pale haze
-  g.fillStyle = room.accent ?? '#3a2f24';
-  g.font = '700 82px "Syne", Georgia, serif';
+  g.fillStyle = room.accent ?? '#2c223c';
+  g.font = '700 82px "Bitcount Prop Single", sans-serif';
   g.letterSpacing = '2px';
   g.fillText(room.name, 512, 116);
   g.fillStyle = 'rgba(46,39,32,0.78)';
-  g.font = '400 34px "Space Mono", monospace';
+  g.font = '400 34px "Sometype Mono", monospace';
   g.letterSpacing = '0px';
   g.fillText(room.purpose, 512, 196);
   g.strokeStyle = 'rgba(46,39,32,0.3)';
   g.lineWidth = 2;
   g.beginPath(); g.moveTo(340, 244); g.lineTo(684, 244); g.stroke();
   g.fillStyle = 'rgba(46,39,32,0.55)';
-  g.font = '400 26px "Space Mono", monospace';
+  g.font = '400 26px "Sometype Mono", monospace';
   g.fillText('walk in to light it', 512, 278);
 
   const t = new THREE.CanvasTexture(c);

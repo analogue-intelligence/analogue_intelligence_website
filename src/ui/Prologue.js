@@ -64,7 +64,7 @@ export class Prologue {
         <div class="pro-controls"></div>
         <div class="pro-actions">
           <button class="pro-random">Surprise me</button>
-          <button class="pro-go">I'm ready →</button>
+          <button class="pro-go">I am ready</button>
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export class Prologue {
       </button>
       <div class="pro-turn">drag to turn</div>
       <div class="pro-tut"><span class="pro-tut-text"></span></div>
-      <button class="pro-skip">skip →</button>
+      <button class="pro-skip">Skip the intro</button>
     `;
     root.appendChild(this.el);
 
@@ -259,8 +259,8 @@ export class Prologue {
     // Both, always. Deciding by `pointer: coarse` got this wrong on every
     // touchscreen laptop, which is most of them — people were shown the phone
     // instructions while sitting at a keyboard.
-    this._tut('<b>W</b> / <b>↑</b> walk · <b>A D</b> / <b>← →</b> step sideways · <b>drag</b> to turn'
-      + '<i class="pro-alt">on a phone, drag on the screen: up to walk, sideways to turn</i>');
+    this._tut('<b>W A S D</b> to walk · <b>drag</b> to look around · <b>Shift</b> to run'
+      + '<i class="pro-alt">on a phone: left thumb walks, right thumb looks</i>');
   }
 
   _tut(html) {

@@ -59,7 +59,7 @@ export function buildBuilding() {
   // repeat 16 rather than 26: a 220-unit plane tiled 26 times minifies hard in
   // the distance, and that shimmer reads as the ground glitching.
   const ground = decal(220, 220, surface({
-    map: 'grass', repeat: [16, 16], color: '#b9d69a', roughness: 1, normalScale: 0.3,
+    map: 'grass', repeat: [16, 16], color: '#ffffff', roughness: 1, normalScale: 0.3,
   }), -0.40);
   ground.position.x = 0; ground.position.z = 0;
   group.add(ground);
@@ -70,14 +70,14 @@ export function buildBuilding() {
   // by a hundred and four, so a hundredth of a unit between them is the largest
   // z-fight in the project — most of what you see outdoors was flickering.
   const verge = decal(104, 88, surface({
-    map: 'grass', repeat: [9, 8], color: '#a7cb87', roughness: 1,
+    map: 'grass', repeat: [9, 8], color: '#e2f2dc', roughness: 1,
   }), -0.30);
   verge.position.x = 0; verge.position.z = -2;
   group.add(verge);
 
   // shrubs and tufts scattered along the approach — cheap, merged, and the only
   // thing that stops the lawn looking like a putting green
-  const shrubMat = surface({ map: 'fabric', repeat: [2, 2], color: '#6f9a49', roughness: 1 });
+  const shrubMat = surface({ map: 'fabric', repeat: [2, 2], color: '#60b15b', roughness: 1 });
   shrubMat.name = 'planting';        // so a test can find them after merging
   const tufts = new THREE.Group();
   tufts.name = 'planting';
@@ -136,7 +136,7 @@ export function buildBuilding() {
     const rep = [Math.max(2, Math.round(w / 4)), Math.max(2, Math.round(d / 4))];
     const mat = r.floor === 'tile' ? M.floorTile(rep)
       : r.floor === 'concrete' ? M.floorConcrete(rep)
-        : M.floorWood(rep);
+        : M.floorWood(rep, r.floorTint);
     const geo = new THREE.BoxGeometry(w, 0.3, d);
     const f = new THREE.Mesh(geo, mat);
     f.position.set((r.x0 + r.x1) / 2, r.y - 0.15, (r.z0 + r.z1) / 2);
@@ -158,7 +158,7 @@ export function buildBuilding() {
   // between the two textures as the camera moved — the twitch you could see
   // walking across the library.
   const PLINTH_H = UPPER_Y - 0.34;
-  const plinth = box(32, PLINTH_H, 18.5, M.plaster('#cbb894', [8, 3]));
+  const plinth = box(32, PLINTH_H, 18.5, M.plaster('#aa95ca', [8, 3]));
   plinth.position.set(0, PLINTH_H / 2, -20.75);
   group.add(plinth);
   colliders.push({ x: 0, z: -20.75, w: 32, d: 18.5, y: 0 });
@@ -260,7 +260,7 @@ function trimShadows(group, minRadius = 1.05) {
 function buildWall(group, colliders, cutaway, spec) {
   const { axis, at, from, to, y, h } = spec;
   const openings = (spec.openings ?? []).slice().sort((a, b) => a.from - b.from);
-  const mat = M.plaster(spec.tint ?? '#6a6257',
+  const mat = M.plaster(spec.tint ?? '#5a5968',
     [Math.max(2, Math.round(Math.abs(to - from) / 4)), Math.max(1, Math.round(h / 4))]);
 
   const segments = [];
@@ -297,8 +297,8 @@ function buildWall(group, colliders, cutaway, spec) {
   // a thin cornice along the top edge catches the key light
   const runLen = to - from;
   const cor = axis === 'x'
-    ? box(WALL_T + 0.14, 0.22, runLen, M.wood('#4a3a2a', [1, 1]))
-    : box(runLen, 0.22, WALL_T + 0.14, M.wood('#4a3a2a', [1, 1]));
+    ? box(WALL_T + 0.14, 0.22, runLen, M.wood('#372a4a', [1, 1]))
+    : box(runLen, 0.22, WALL_T + 0.14, M.wood('#372a4a', [1, 1]));
   cor.position.set(axis === 'x' ? at : (from + to) / 2, y + h - 0.11,
     axis === 'x' ? (from + to) / 2 : at);
   group.add(cor);
@@ -307,7 +307,7 @@ function buildWall(group, colliders, cutaway, spec) {
 
 /** Baseboard around a room's inner perimeter. */
 function addSkirting(group, r) {
-  const mat = M.wood('#3f2f20', [4, 1]);
+  const mat = M.wood('#2d213e', [4, 1]);
   const t = 0.16, h = 0.42;
   const runs = [
     [(r.x0 + r.x1) / 2, r.z0 + t / 2, r.x1 - r.x0, t],
@@ -328,7 +328,7 @@ function buildStairs(group, colliders, cutaway) {
   const { x0, x1, zBottom, zTop, yTop } = STAIRS;
   const w = x1 - x0, run = zBottom - zTop, steps = 16;
   const treadMat = M.stone([1, 1]);
-  const riserMat = M.wood('#4a3320', [1, 1]);
+  const riserMat = M.wood('#312149', [1, 1]);
 
   for (let i = 0; i < steps; i++) {
     const t = (i + 1) / steps;
@@ -343,7 +343,7 @@ function buildStairs(group, colliders, cutaway) {
     group.add(riser);
   }
   // closed stringer down the open side, so you don't see under the flight
-  const stringer = box(0.28, 1.5, Math.hypot(run, yTop), M.wood('#4a3320', [1, 2]));
+  const stringer = box(0.28, 1.5, Math.hypot(run, yTop), M.wood('#312149', [1, 2]));
   stringer.position.set(x0 + 0.05, yTop / 2 - 0.55, (zBottom + zTop) / 2);
   stringer.rotation.x = Math.atan2(yTop, run);
   group.add(stringer);
@@ -374,7 +374,7 @@ function buildLanding(group, colliders, floorMeshes) {
   floorMeshes.push(slab);
 
   for (const [x, z] of [[8.4, -8.4], [8.4, -11.1]]) {
-    const post = box(0.4, UPPER_Y, 0.4, M.wood('#4a3320', [1, 3]));
+    const post = box(0.4, UPPER_Y, 0.4, M.wood('#312149', [1, 3]));
     post.position.set(x, UPPER_Y / 2, z);
     group.add(post);
     colliders.push({ x, z, w: 0.4, d: 0.4, y: 0 });
@@ -622,7 +622,7 @@ function collectOverhead(group, cutaway, exclude, doors) {
  * and they add exactly the grounded, soft-shaded quality that separates a
  * modelled scene from a pile of lit primitives.
  */
-const BOUNCE = new THREE.Color('#e8b478');     // the floor's colour, roughly
+const BOUNCE = new THREE.Color('#f6dc6a');     // the floor's colour, roughly
 const BOUNCE_REACH = 2.6;                      // how far up it carries
 const CONTACT_REACH = 0.85;                    // how far up the darkening goes
 

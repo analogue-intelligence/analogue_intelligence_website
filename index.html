@@ -6,23 +6,23 @@
        keep pinch-zoom off and hand gestures to the canvas instead -->
   <meta name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#12161c" />
+  <meta name="theme-color" content="#0d0d11" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Analogue Intelligence Lab</title>
-  <meta name="description" content="An explorable building for the Analogue Intelligence Lab: a hall of projects, a robotics lab, a creative studio and a library." />
+  <meta name="description" content="The Analogue Intelligence Lab at VU Amsterdam: software engineering, artificial intelligence, robotics and creative technology. Read the page or walk through the lab in 3D." />
 
   <!-- the mark in the tab, in bookmarks, and on a phone home screen -->
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/logo-64.png" />
   <link rel="icon" type="image/png" sizes="632x632" href="./assets/logo.png" />
   <link rel="apple-touch-icon" href="./assets/logo.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap"
-    rel="stylesheet" />
-
+  <!-- The three typefaces are self-hosted (assets/fonts), so nothing is
+       fetched from a font service. Preloading the two that are on screen first. -->
+  <link rel="preload" href="./assets/fonts/bitcount-prop-single-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
   <link rel="stylesheet" href="./src/styles/ui.css" />
 
   <!-- No build step: the browser resolves bare "three" imports through this map. -->
@@ -40,7 +40,7 @@
   <div id="ui-root"></div>
 
   <noscript>
-    <div style="padding:40px;font-family:sans-serif;color:#e7e0d2">
+    <div style="padding:40px;font-family:sans-serif;color:#f2ecdc">
       This site needs JavaScript — both the explorable building and the plain
       reading version are built in the browser.
     </div>
@@ -83,17 +83,17 @@
         var d = document.createElement('div');
         d.setAttribute('style',
           'position:fixed;inset:0;z-index:9999;overflow:auto;padding:48px;' +
-          'background:#12161c;color:#e7e0d2;font:13px/1.6 ui-monospace,monospace');
+          'background:#0d0d11;color:#f2ecdc;font:13px/1.6 ui-monospace,monospace');
         d.innerHTML =
-          '<div style="font:700 24px/1.2 Georgia,serif;margin-bottom:6px">The building did not stand up.</div>' +
-          '<div style="color:#c9a24a;letter-spacing:.16em;font-size:10px;text-transform:uppercase;margin-bottom:26px">boot error</div>' +
-          '<pre style="white-space:pre-wrap;color:#e08a72;margin:0 0 22px">' +
+          '<div style="font:600 24px/1.2 system-ui,sans-serif;margin-bottom:6px">The building did not stand up.</div>' +
+          '<div style="color:#f4d23c;font-size:12px;margin-bottom:26px">boot error</div>' +
+          '<pre style="white-space:pre-wrap;color:#b9e3b0;margin:0 0 22px">' +
             String(what).replace(/[<>&]/g, function (c) {
               return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
             }) +
           '</pre>' +
-          '<div style="color:rgba(231,224,210,.55)">' + where + '</div>' +
-          '<div style="color:rgba(231,224,210,.35);margin-top:18px">If you have just replaced the files, try a hard refresh first — the browser caches ES modules aggressively.</div>';
+          '<div style="color:rgba(242,236,220,.55)">' + where + '</div>' +
+          '<div style="color:rgba(242,236,220,.35);margin-top:18px">If you have just replaced the files, try a hard refresh first — the browser caches ES modules aggressively.</div>';
         document.body.appendChild(d);
       }
 

@@ -93,7 +93,7 @@ export function buildAppearanceControls(host, appearance, onChange, opts = {}) {
   // Called "Eyes" because that is what they are. There are no drawn eyes on
   // these faces — the two warm marks do the whole job — so the honest label for
   // their colour is the feature people actually see.
-  group('blush', 'Eyes', swatches('blush', BLUSH));
+  group('blush', 'Cheeks', swatches('blush', BLUSH));
   group('coat', 'Coat', swatches('coat', COAT));
   group('build', 'Build', chips('build', BUILD));
 

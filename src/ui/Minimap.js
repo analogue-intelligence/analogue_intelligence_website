@@ -106,7 +106,7 @@ export class Minimap {
         g.lineWidth = isHere ? 2 : 1.4;
         g.strokeRect(x0 + 1.5, z0 + 1.5, x1 - x0 - 3, z1 - z0 - 3);
         g.fillStyle = isHere ? '#f0e9da' : 'rgba(231,224,210,0.62)';
-        g.font = '600 8px "Space Mono", monospace';
+        g.font = '600 8px "Sometype Mono", monospace';
         g.textAlign = 'center';
         g.fillText(r.name.toUpperCase(), (x0 + x1) / 2, (z0 + z1) / 2 + 3);
       }
@@ -132,7 +132,7 @@ export class Minimap {
     pz = Math.max(4, Math.min(this.canvas.height - 4, pz));
     // an arrow rather than a dot, because which way you are facing is now
     // what W means
-    const h = this.player.heading ?? Math.PI;
+    const h = this.player.facing ?? this.player.heading ?? Math.PI;
     const fx = Math.sin(h), fz = Math.cos(h);
     const sz = outside ? 4 : 5.5;
     g.fillStyle = outside ? 'rgba(244,231,200,0.55)' : '#f4e7c8';

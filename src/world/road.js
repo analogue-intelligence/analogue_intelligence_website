@@ -29,7 +29,7 @@ export function buildApproach(ctx) {
 
   // --------------------------------------------------------------- the path -
   const path = decal(ROAD.width, len, surface({
-    map: 'stone', repeat: [3, 20], color: '#cdc3ad', roughness: 0.95,
+    map: 'stone', repeat: [3, 20], color: '#cbc8be', roughness: 0.95,
   }), FLOOR.stain);
   // ctx.add() *sets* the position, so it has to be given the real one —
   // passing zeros here moved the whole path to the origin, under the hall
@@ -38,7 +38,7 @@ export function buildApproach(ctx) {
 
   // a darker worn centre, so it reads as walked rather than laid
   const worn = decal(ROAD.width * 0.55, len, surface({
-    map: 'stone', repeat: [2, 22], color: '#b6ab95', roughness: 1,
+    map: 'stone', repeat: [2, 22], color: '#a08cbf', roughness: 1,
   // On the ladder, not twelve thousandths above the path — that gap is inside
   // the depth buffer's precision and is exactly what makes a floor flicker.
   }), FLOOR.marking);
@@ -47,7 +47,7 @@ export function buildApproach(ctx) {
   // kerbs
   for (const s of [-1, 1]) {
     const kerb = box(0.5, 0.22, len, surface({
-      map: 'stone', repeat: [1, 26], color: '#ded4bd', roughness: 0.95,
+      map: 'stone', repeat: [1, 26], color: '#dbd8cf', roughness: 0.95,
     }), { sharp: true });
     ctx.add(kerb, ROAD.x + s * (ROAD.width / 2 + 0.25), 0.09, midZ);
   }
@@ -82,27 +82,27 @@ export function buildApproach(ctx) {
   ctx.add(sign, sx, 0, ROAD.signZ, -0.5);
   ctx.collide(sx, ROAD.signZ, 1.4, 0.8, 0);
   ctx.interact('welcome', sign, ctx.anchor(sx, 3.9, ROAD.signZ));
-  ctx.lamp(0xffd89a, sx, 4.4, ROAD.signZ, { intensity: 7, distance: 9, size: 2.2, opacity: 0.26 });
+  ctx.lamp(0xe7dec1, sx, 4.4, ROAD.signZ, { intensity: 7, distance: 9, size: 2.2, opacity: 0.26 });
 }
 
 function lampPost(ctx, x, z, side) {
   const g = new THREE.Group();
-  const base = cyl(0.26, 0.32, 0.4, paint('#3f4148'), 10);
+  const base = cyl(0.26, 0.32, 0.4, paint('#3f3e49'), 10);
   base.position.y = 0.2;
-  const post = cyl(0.11, 0.14, 4.4, paint('#4a4d55'), 10);
+  const post = cyl(0.11, 0.14, 4.4, paint('#4a4956'), 10);
   post.position.y = 2.5;
-  const arm = box(0.1, 0.1, 0.9, paint('#4a4d55'));
+  const arm = box(0.1, 0.1, 0.9, paint('#4a4956'));
   arm.position.set(0, 4.6, -side * 0.4);
-  const shade = cyl(0.42, 0.16, 0.4, paint('#5a5f66'), 12);
+  const shade = cyl(0.42, 0.16, 0.4, paint('#5a5868'), 12);
   shade.position.set(0, 4.42, -side * 0.8);
   const bulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.17, 10, 8),
     new THREE.MeshStandardMaterial({
-      color: '#ffe9bd', emissive: '#ffce7a', emissiveIntensity: 1.6, roughness: 0.4,
+      color: '#f1ecda', emissive: '#f7e282', emissiveIntensity: 1.6, roughness: 0.4,
     }));
   bulb.position.set(0, 4.2, -side * 0.8);
   g.add(base, post, arm, shade, bulb);
-  const halo = glow('#ffd89a', 1.5, 0.16);
+  const halo = glow('#e7dec1', 1.5, 0.16);
   halo.position.set(0, 4.2, -side * 0.8);
   g.add(halo);
   ctx.add(g, x, 0, z);
@@ -118,7 +118,7 @@ function lampPost(ctx, x, z, side) {
  */
 function welcomeSign() {
   const g = new THREE.Group();
-  const postMat = paint('#6d4d2c');
+  const postMat = paint('#462e6b');
   for (const s of [-1, 1]) {
     const post = box(0.16, 3.0, 0.16, postMat);
     post.position.set(s * 1.15, 1.5, 0);
@@ -128,8 +128,8 @@ function welcomeSign() {
     map: textPlate([
       'ANALOGUE', 'INTELLIGENCE', '', 'you have arrived',
     ], {
-      w: 520, h: 320, bg: '#2a2018', border: '#c9a24a', color: '#f0e4c6',
-      size: 54, font: '"Syne", Georgia, serif',
+      w: 520, h: 320, bg: '#1f182a', border: '#f2cd2c', color: '#eae7db',
+      size: 54, font: '"Bitcount Prop Single", sans-serif',
     }),
     roughness: 0.85,
   }));

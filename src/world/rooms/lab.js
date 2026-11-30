@@ -45,26 +45,13 @@ function colour(ctx) {
   ctx.add(rug(6.0, 4.5, [1, 1]), LAB_ROBOTICS_X + 3.5, FLOOR.rug, 8.0);
   ctx.add(rug(5.5, 4.0, [1, 1]), LAB_STUDIO_X - 4.0, FLOOR.rug, -8.0);
 
-  // --- paint on the floor, as if the room had been used ------------------
-  const SPLASH = ['#e0673c', '#e8b23c', '#4f9d93', '#8a5aa8', '#5e8a4a', '#d8547e'];
-  for (let i = 0; i < 22; i++) {
-    const c = SPLASH[i % SPLASH.length];
-    const r = 0.28 + (i % 5) * 0.13;
-    const blob = decal(r * 2, r * 1.7, new THREE.MeshStandardMaterial({
-      color: c, roughness: 0.85, transparent: true, opacity: 0.55,
-    }), FLOOR.stain);
-    const x = -58 + (i * 37) % 41;
-    const z = -10 + (i * 23) % 21;
-    ctx.add(blob, x, FLOOR.stain, z, i * 0.7);
-  }
-
   // --- a colour-block mural along the north wall --------------------------
   // Nested squares, which is the group's own mark. It runs the length of the
   // room deliberately: one continuous piece of colour across both practices is
   // the cheapest possible way to stop them reading as two rooms.
   const MURAL = [
-    ['#c94f3c', '#e8a03c'], ['#3c7d93', '#8fc4c0'], ['#8a5aa8', '#d8a2c8'],
-    ['#5e8a4a', '#c6d86f'], ['#d8547e', '#f0b0a8'], ['#c9a24a', '#efdca8'],
+    ['#3c5bc9', '#f2cf32'], ['#2f95a0', '#7acfd9'], ['#7a4fb3', '#b9a2d8'],
+    ['#5da558', '#99db94'], ['#5471d8', '#a9b8ef'], ['#f2cd2c', '#e1dac6'],
   ];
   MURAL.forEach(([outer, inner], i) => {
     const x = -56 + i * 7.4;
@@ -80,7 +67,7 @@ function colour(ctx) {
   // Strung, not scattered: the cord sags in short straight runs and each flag
   // hangs from the point above it. A dead-level cord with flags floating below
   // it was the reason these read as confetti suspended in mid-air.
-  const FLAGS = ['#e0673c', '#e8b23c', '#4f9d93', '#8a5aa8', '#5e8a4a', '#d8547e', '#c9a24a'];
+  const FLAGS = ['#4162db', '#f2cf32', '#35aab7', '#7a4fb3', '#5da558', '#5471d8', '#f2cd2c'];
   const N = 30, X0 = -58.5, DX = 1.45;
   const cordY = (i) => 6.95 - Math.sin((i / (N - 1)) * Math.PI) * 0.55;
   for (let run = 0; run < 2; run++) {
@@ -91,7 +78,7 @@ function colour(ctx) {
       // the cord segment to the next point, angled to match the sag
       if (i < N - 1) {
         const y2 = cordY(i + 1);
-        const seg = box(Math.hypot(DX, y2 - y), 0.05, 0.05, paint('#6d5a44'));
+        const seg = box(Math.hypot(DX, y2 - y), 0.05, 0.05, paint('#544071'));
         seg.rotation.z = Math.atan2(y2 - y, DX);
         ctx.add(seg, x + DX / 2, (y + y2) / 2, z);
       }
@@ -101,7 +88,7 @@ function colour(ctx) {
   }
 
   // --- prints and pinned work, both ends and the middle -------------------
-  const ART = ['#c94f3c', '#3c7d93', '#8a5aa8', '#5e8a4a', '#d8547e', '#e8a03c'];
+  const ART = ['#3c5bc9', '#2f95a0', '#7a4fb3', '#5da558', '#5471d8', '#f2cf32'];
   ART.forEach((c, i) => {
     ctx.add(framedArt(1.5 + (i % 3) * 0.3, 1.15 + (i % 2) * 0.35, c),
       -59.6, 4.3 + (i % 2) * 1.7, -8 + i * 3.4, Math.PI / 2);
@@ -119,9 +106,9 @@ function colour(ctx) {
 
   // --- warm practical light, evenly spaced, one colour temperature --------
   for (const x of [-55, -47, -39, -31, -22]) {
-    ctx.lamp(0xffe2b0, x, 5.6, 0.5, { intensity: 11, distance: 15, size: 3.2, opacity: 0.32 });
+    ctx.lamp(0xede7d1, x, 5.6, 0.5, { intensity: 11, distance: 15, size: 3.2, opacity: 0.32 });
   }
-  ctx.lamp(0xffd08a, MID + 1.5, 4.2, -6.5, { intensity: 8, distance: 11, size: 2.6, opacity: 0.28 });
+  ctx.lamp(0xe3d8b5, MID + 1.5, 4.2, -6.5, { intensity: 8, distance: 11, size: 2.6, opacity: 0.28 });
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +121,7 @@ function crossover(ctx) {
   // sign explaining it. Set north of the walking line so the way west stays
   // open from the door.
   const painter = paintingArm(ctx);
-  ctx.add(painter.group, MID, 0, -7.2, -0.5);
+  ctx.add(painter.group, MID, 0, -7.2, 0);
   ctx.collide(MID, -7.2, 2.2, 2.2, 0);
   ctx.tick(painter.tick);
 
@@ -142,9 +129,9 @@ function crossover(ctx) {
   // furniture parked in the one place the room needs to stay open — the first
   // thing you see through the door should be the far wall, not storage.
   // Seating instead, pulled back to the edges of the rugs where it belongs.
-  for (const [x, z, t] of [[MID - 6.2, -5.0, '#c94f3c'], [MID + 5.4, -8.2, '#3c7d93'],
-    [MID + 4.6, -4.4, '#e8b23c'], [MID - 5.8, -8.6, '#5e8a4a']]) {
-    ctx.add(stool(0.82, t), x, 0, z, x * 0.3);
+  for (const [x, z, t] of [[MID - 6.2, -5.0, '#3c5bc9'], [MID + 5.4, -8.2, '#2f95a0'],
+    [MID + 4.6, -4.4, '#f2cf32'], [MID - 5.8, -8.6, '#5da558']]) {
+    ctx.add(stool(0.82, t), x, 0, z);
   }
 
   ctx.add(plaque(['one practice', 'two habits']), MID, 2.2, -11.05);
@@ -153,8 +140,8 @@ function crossover(ctx) {
 /** A six-axis arm with a brush, painting a canvas it never quite finishes. */
 function paintingArm(ctx) {
   const g = new THREE.Group();
-  const metal = surface({ map: 'metal', repeat: [1, 1], color: '#d8d2c4', roughness: 0.42, metalness: 0.5 });
-  const accent = paint('#e0673c');
+  const metal = surface({ map: 'metal', repeat: [1, 1], color: '#d9d8d2', roughness: 0.42, metalness: 0.5 });
+  const accent = paint('#4162db');
 
   const base = cyl(0.62, 0.75, 0.34, metal, 18);
   base.position.y = 0.17;
@@ -178,9 +165,9 @@ function paintingArm(ctx) {
 
   const wrist = new THREE.Group();
   wrist.position.y = 1.35;
-  const brushFerrule = cyl(0.07, 0.07, 0.34, paint('#b8ac96'), 10);
+  const brushFerrule = cyl(0.07, 0.07, 0.34, paint('#a28ec0'), 10);
   brushFerrule.position.y = 0.17;
-  const bristles = cyl(0.075, 0.03, 0.24, paint('#8a5aa8'), 10);
+  const bristles = cyl(0.075, 0.03, 0.24, paint('#7a4fb3'), 10);
   bristles.position.y = 0.44;
   wrist.add(brushFerrule, bristles);
 
@@ -192,7 +179,7 @@ function paintingArm(ctx) {
   const easel = new THREE.Group();
   const legs = [[-0.62, 0.1], [0.62, 0.1], [0, -0.5]];
   for (const [dx, dz] of legs) {
-    const leg = box(0.09, 2.5, 0.09, paint('#8a6236'));
+    const leg = box(0.09, 2.5, 0.09, paint('#583888'));
     leg.position.set(dx, 1.25, dz);
     leg.rotation.x = dz < 0 ? -0.12 : 0.06;
     easel.add(leg);
@@ -203,21 +190,21 @@ function paintingArm(ctx) {
   canvas.position.set(0, 1.95, 0.1);
   easel.add(canvas);
   easel.position.set(1.55, 0, 0.35);
-  easel.rotation.y = -0.5;
+  easel.rotation.y = -Math.PI / 4;
   g.add(easel);
 
-  const palette = box(0.9, 0.05, 0.6, paint('#c6a878'));
+  const palette = box(0.9, 0.05, 0.6, paint('#987ac4'));
   palette.position.set(-1.5, 1.05, 0.5);
-  palette.rotation.y = 0.5;
+  palette.rotation.y = 0;
   g.add(palette);
-  const DAB = ['#c94f3c', '#e8b23c', '#3c7d93', '#8a5aa8', '#5e8a4a'];
+  const DAB = ['#3c5bc9', '#f2cf32', '#2f95a0', '#7a4fb3', '#5da558'];
   DAB.forEach((c, i) => {
     const d = cyl(0.09, 0.09, 0.03, paint(c), 8);
     d.position.set(-1.72 + i * 0.11, 1.09, 0.36 + (i % 2) * 0.16);
-    d.rotation.y = 0.5;
+    d.rotation.y = 0;
     g.add(d);
   });
-  const stand = box(0.7, 1.05, 0.5, paint('#6d5a44'));
+  const stand = box(0.7, 1.05, 0.5, paint('#544071'));
   stand.position.set(-1.5, 0.52, 0.5);
   g.add(stand);
 
@@ -241,9 +228,9 @@ function livePainting() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 200;
   const g = c.getContext('2d');
-  g.fillStyle = '#efe6d2';
+  g.fillStyle = '#edebe3';
   g.fillRect(0, 0, 256, 200);
-  const COLS = ['#c94f3c', '#e8b23c', '#3c7d93', '#8a5aa8', '#5e8a4a', '#d8547e'];
+  const COLS = ['#3c5bc9', '#f2cf32', '#2f95a0', '#7a4fb3', '#5da558', '#5471d8'];
   let s = 11;
   const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   for (let i = 0; i < 5; i++) {
@@ -253,7 +240,7 @@ function livePainting() {
     g.fillRect(128 - w / 2 + (rnd() - 0.5) * 8, 100 - h / 2 + (rnd() - 0.5) * 8, w, h);
   }
   g.globalAlpha = 1;
-  g.strokeStyle = '#2e2720'; g.lineWidth = 2.5; g.lineCap = 'round';
+  g.strokeStyle = '#251c32'; g.lineWidth = 2.5; g.lineCap = 'round';
   for (let i = 0; i < 14; i++) {
     g.beginPath();
     g.moveTo(rnd() * 256, rnd() * 200);

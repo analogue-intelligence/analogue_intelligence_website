@@ -1,13 +1,85 @@
 # Analogue Intelligence
 
-An explorable building for the Analogue Intelligence research group. Five rooms
-over two storeys: a coffee lobby you arrive in, a hall of projects on plinths, a
-robotics lab, a creative studio, and a library up the stairs. You make a
-character, walk around with the keyboard, and read things by standing next to
-them.
+The website of the Analogue Intelligence Lab, in two forms that share one
+visual language:
 
-No build step. No bundler. It is a folder of ES modules, a stylesheet and a
-directory of baked PNG textures.
+- **the page**: a single scrolling page with the work, the research, the
+  teaching, the people, the sponsors and how to get in touch;
+- **the building**: the same lab as a small pixel-art world you walk around.
+  Six rooms over two storeys: a coffee lobby, a classroom, a hall of projects,
+  a research lab, a partners and sponsors room, and a library up the stairs.
+
+No build step. No bundler. It is a folder of ES modules, two stylesheets, three
+font files and a directory of tiny PNG textures.
+
+## The look
+
+Everything comes from the logo: a board of tiles, each a coloured ground with a
+circle, a square or a code glyph on it.
+
+| | |
+|---|---|
+| Colours | ink `#0d0d11`, mint `#b9e3b0`, violet `#9e6fd8`, royal `#2b4fd1`, cyan `#3fc8d8`, plus the PCD poster's cream `#f2ecdc` and yellow `#f4d23c` |
+| Headings | Bitcount Prop Single, a pixel face whose dots morph between circles and squares |
+| Text | Host Grotesk |
+| Signs, code, addresses | Sometype Mono |
+
+The fonts are self-hosted in `assets/fonts` (all SIL Open Font Licence, see
+`assets/fonts/LICENSES.md`). Nothing is loaded from a font service.
+
+Where each part of the look lives:
+
+| File | What it decides |
+|---|---|
+| `src/brand.js` | the palette, the logo layout, and how one tile is drawn. The page mosaic, the floor tiles, the rugs and the sponsor wall all call it |
+| `src/styles/tokens.css` | the same colours and the three typefaces, as CSS variables |
+| `src/ui/mosaic.js` | the tile burst behind the headings (the PCD poster idea, live) |
+| `src/core/Postprocess.js` | the pixel-art pass for the building: `PIXEL` is the size of one art pixel, `PALETTE_HEX` is the list of colours every pixel is snapped to |
+| `tools/bake_pixel_textures.py` | the 64 px floor, wall and rug tiles |
+| `tools/recolor.py` | the one-off script that moved the building from its old ochre palette onto this one, kept for the record |
+
+Each research area owns a colour, on the page and in the building: software
+engineering is royal, artificial intelligence violet, robotics cyan, creative
+technology mint.
+
+## Sponsors
+
+One list, `src/data/sponsors.js`, feeds both the Sponsors section of the page
+and the sponsor wall in the Partners + Sponsors room. Add an entry and it
+appears in both; open places are filled with "Your name here" tiles. Give an
+entry a `logo` path (put the file in `assets/sponsors/`) and the page shows the
+logo instead of the name.
+
+Current sponsors: Vrije Universiteit Amsterdam (host institution), the Network
+Institute, and UUNA TEK, who supply the pen plotters.
+
+## People
+
+`src/data/people.js` holds everyone you can talk to in the building, and the
+People section of the page is built from the same list (name and `role`). Each
+person has a `room` and a `patrol` loop inside it. Anyone who has not written
+their own lines yet uses the shared Lorem Ipsum from `lorem()` at the top of
+the file.
+
+## Publications
+
+`src/data/publications.js` feeds the Publications section of the page. Each
+entry needs only a `title`; authors, venue, year, status and links are printed
+when they are present. The two entries there now are placeholders built from
+what the site already says about ZEPHYR and DAEDALUS, so give them their real
+titles and authors before this goes live.
+
+## The lab dashboard
+
+`?mode=todos` opens the unlisted project and todo board (`src/todos/`,
+`src/styles/todos.css`), backed by the database in `db/`. It is never offered
+on the front door and is never remembered as a visitor's choice.
+
+## Writing for it
+
+All visible text, on the page and in the building, follows one rule: say the
+thing literally. No metaphors or flourishes where a plain phrase exists, no
+dashes, short sentences. A chip over an object describes the object.
 
 ---
 
@@ -30,31 +102,45 @@ it instead, drop `three.module.js` into `vendor/` and change the map to point at
 
 ## Controls
 
+The standard third-person scheme.
+
 | | |
 |---|---|
-| `W A S D` / arrow keys | walk |
-| click the floor | walk there |
-| `E` | read the nearest object, or talk to the nearest person |
-| click an object or person | same |
-| `C` | change your character (reopens the mirror) |
-| `M` | toggle the map |
+| `W A S D` | move, relative to the camera |
+| `Shift` | run |
+| drag with the mouse | look around (sideways turns, up and down tilts) |
+| `←` `→` | turn the camera from the keyboard |
+| wheel / pinch | zoom |
+| `E`, or click an object or person | read it, or talk to them |
+| `C` | change your character |
+| `M` | toggle the map (click a visited room to go there) |
 | `Q` | cycle quality: low / medium / high |
-| `P` | toggle the painted post-processing |
+| `P` | toggle the pixel-art pass |
 | `N` | mute |
 | `Esc` | close a panel |
+| phone | left thumb is a stick that appears where you touch, right thumb looks |
+| gamepad | left stick moves, right stick looks, A interacts, B or a trigger runs |
+
+The figure turns to face wherever it walks. The camera only turns when you turn
+it, except that it drifts round behind you on a long sideways walk, so the
+keyboard alone is enough to get anywhere. All of it is in `src/core/Input.js`
+(what was asked for) and `src/character/Player.js` (what the figure does about
+it); the tuning constants are at the top of `Player.js`.
 
 ---
 
 ## How it fits together
 
 ```
-index.html                 fonts, import map, canvas
+index.html                 font preloads, import map, canvas
+src/boot.js                the front door: choose the building or the page
+src/brand.js               palette, logo and tile drawing, shared by everything
 src/main.js                assembly and the tick loop — start reading here
 
 src/core/
-  Engine.js                renderer, isometric follow-camera, intro camera, clock
-  Input.js                 WASD + arrows, click-to-move, one-shot key bus
-  Postprocess.js           the painted look: ink edges, brush tooth, split-tone
+  Engine.js                renderer, chase camera, intro camera, clock
+  Input.js                 keyboard, mouse look, touch stick, gamepad, key bus
+  Postprocess.js           the pixel-art look: low-res render, palette snap, dither, outline
 
 src/world/
   floorplan.js             ← THE BUILDING. rooms, walls, doors, platforms, stairs
@@ -64,7 +150,7 @@ src/world/
   Cutaway.js               fades near walls so you can see in
   Door.js                  hinged doors that swing open as you approach
   Ctx.js                   the handle each room builder is given
-  props.js                 tables, shelves, lamps, plants — the shared vocabulary
+  props.js                 tables, shelves, lamps, plants, floor-tile paths, signs
   materials.js             palette + textured material factories
   textures.js              cached texture loading
   rooms/*.js               one file per room: what is actually in it
@@ -80,7 +166,13 @@ src/ui/                    hud, modal, dialogue, minimap, intro, creator, audio
 src/data/
   content.js               ← every word an OBJECT says
   people.js                ← every word a PERSON says
-tools/bake_textures.py     regenerates assets/textures
+  sponsors.js              ← the sponsor list, for the page and the wall
+  publications.js          ← the papers listed on the page
+src/plain/                 the page: PlainSite.js builds it, copy.js holds its words
+src/todos/                 the lab dashboard at ?mode=todos
+db/                        the dashboard's database schema
+src/styles/                tokens.css (colour + type), ui.css (building), plain.css (page)
+tools/bake_pixel_textures.py   regenerates assets/textures
 ```
 
 The rule the whole thing is built on: **nothing in `rooms/` knows how a wall is
@@ -133,21 +225,36 @@ around the walls and ninety scattered shrubs along the approach. All of it is
 merged into a handful of draw calls. The forecourt and steps are still stone, so
 there is a path to the front door.
 
+### Laying out a room
+
+Rooms are laid out square to their walls. Furniture rotations are multiples of
+90 degrees (45 where something is deliberately turned), chairs face what they
+are for (a chair's back is on its -z side, so `Math.PI` faces north), and plants
+go in corners. Doorways and the walk between them are kept clear.
+
+To lead people to a door, lay a line of floor tiles in the destination room's
+colour:
+
+```js
+tilePath(ctx, [3.2, 8], [14.4, 8], 'violet', 'mint');
+```
+
 ### Re-bake the textures
 
 ```bash
-pip install numpy pillow
-python3 tools/bake_textures.py
+pip install pillow
+python3 tools/bake_pixel_textures.py
 ```
 
-Every surface is painted with thousands of wrapped elongated-gaussian brush
-strokes over warped value noise, which is where the hand-made quality comes
-from. The tunables are at the top of the script: `SIZE`, stroke counts, and the
-palette per material. Normal maps are Sobel-derived at half resolution.
+Every surface is a 64 px tile sampled without smoothing, so one texel is one
+visible block. Most are near-white and tinted per material, which is how one
+plank pattern serves every floor colour. `tools/bake_textures.py` is the older
+painterly set and is no longer used; running it would overwrite the pixel
+tiles.
 
 ### Daylight and mood
 
-`src/world/sunlight.js` is where the building stops feeling like a vault. It
+`src/world/sunlight.js` is where the daylight comes from. It
 declares ten windows in `WINDOWS`; each one builds leaded coloured glass, a haze
 in front of it, a plant growing in the light, and — the part that actually does
 the work — a soft pool of colour thrown across the floor. 
@@ -168,11 +275,11 @@ The overall grade lives in three places: `Engine.js` (background, fog, exposure)
 
 ### Adjust the look
 
-`src/core/Postprocess.js` — ink edge threshold and width, brush overlay
-strength, split-tone shadow and highlight tints, saturation, vignette, grain. It
-is a single fullscreen pass with no addon dependencies, and it fails soft: if
-depth textures aren't available it renders straight to the screen.
+`src/core/Postprocess.js` — `PIXEL` (screen pixels per art pixel), `PALETTE_HEX`
+(the colours everything snaps to), and the uniforms `uDither`, `uInk` and `uAO`.
+It is a single fullscreen pass with no addon dependencies, and it fails soft:
+if depth textures aren't available it renders straight to the screen.
 
-`src/world/materials.js` — `PALETTE` is the whole colour vocabulary. Everything
-else references it.
+`src/world/floorplan.js` — each room's `floorTint` and `accent`.
 
+`src/world/materials.js` — `PALETTE` is the colour vocabulary the props use.

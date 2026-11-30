@@ -22,13 +22,13 @@ import { plant, hangingPlant } from './props.js';
 // -----------------------------------------------------------------------------
 
 const GLASS = {
-  lab: ['#5fa8c9', '#8fc7d8', '#e8dcc0', '#c9d86f'],
-  classroom: ['#8fc7a8', '#e8dcc0', '#c9d86f', '#9ec8e0'],
-  studio: ['#e8894a', '#e8c14a', '#c05a86', '#6fb0a8', '#e8dcc0'],
-  partners: ['#e8c14a', '#b08d46', '#e8dcc0', '#c9a86f'],
-  library: ['#c96f4a', '#e8b44a', '#8a6fc9', '#e8dcc0'],
-  lobby: ['#e8a84a', '#d86f5a', '#e8dcc0', '#8fc9a8'],
-  hall: ['#e8c14a', '#e8dcc0', '#d89a5a'],
+  lab: ['#59c3cf', '#8ad5dd', '#e3e0d4', '#99db94'],
+  classroom: ['#add5aa', '#e3e0d4', '#99db94', '#9eace0'],
+  studio: ['#f3d23f', '#f3d23f', '#546dc6', '#52c1cd', '#e3e0d4'],
+  partners: ['#f3d23f', '#7149ad', '#e3e0d4', '#9371c7'],
+  library: ['#4a66c9', '#f3d23f', '#966fc9', '#e3e0d4'],
+  lobby: ['#f3d23f', '#5a75d8', '#e3e0d4', '#add6ab'],
+  hall: ['#f3d23f', '#e3e0d4', '#f3d23f'],
 };
 
 /**
@@ -79,7 +79,7 @@ function glassTexture(colors, seed = 0) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#2b2118';
+  g.fillStyle = '#20182b';
   g.fillRect(0, 0, 256, 256);
 
   let r = seed * 9781 + 1;
@@ -201,7 +201,7 @@ export function buildWindow(spec, roomY = 0, index = 0, cutaway = null) {
   }
 
   // --- the frame, so it is set into the wall rather than stuck on it ---
-  const frameMat = paint(PALETTE.walnut ?? '#4a3320');
+  const frameMat = paint(PALETTE.walnut ?? '#312149');
   const t = 0.18;
   const frame = new THREE.Group();
   for (const [dx, dy, w, h] of [

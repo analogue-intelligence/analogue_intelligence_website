@@ -39,7 +39,7 @@ export class CharacterCreator {
         <div class="creator-side">
           <div class="creator-kicker">Before you go in</div>
           <h1 class="creator-title">Who are you today?</h1>
-          <p class="creator-lede">You'll be walking around a building full of other people's work. It seems only fair that you look like someone.</p>
+          <p class="creator-lede">Choose how you look before you go in. You can change it later with C.</p>
 
           <label class="creator-field">
             <span>Name</span>
@@ -60,7 +60,7 @@ export class CharacterCreator {
 
           <div class="creator-actions">
             <button class="creator-random">Surprise me</button>
-            <button class="creator-go">Enter the lab →</button>
+            <button class="creator-go">Enter the lab</button>
           </div>
         </div>
       </div>

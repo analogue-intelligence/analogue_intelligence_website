@@ -4,33 +4,52 @@ import { buildFigure } from './figure.js';
 // -----------------------------------------------------------------------------
 // Player — the visitor.
 //
-// Driven like a person rather than a cursor: a heading (which the camera
-// rides behind), and a velocity that builds up and bleeds off instead of
-// switching on and off. W is "into the screen", A and D sidestep left and
-// right without turning the camera, and dragging turns the heading. When you
-// sidestep, the figure turns its body toward where it is going, but the
-// heading — and so the view — stays put.
+// Moves the way a character in a third-person game moves. Two directions are
+// kept apart:
+//
+//   heading   where the camera is looking. W walks along it, A and D across it.
+//             Dragging (or ← →, or the right stick) turns it.
+//   facing    where the figure is pointing. It turns, quickly, to face wherever
+//             it is walking, so pressing S walks toward the camera rather than
+//             shuffling backwards.
+//
+// Velocity builds and bleeds off over about a tenth of a second: quick enough
+// to feel direct, slow enough not to look like a cursor. When you walk
+// sideways for a while without touching the camera it drifts round behind
+// you, so the keyboard alone is enough to get anywhere.
 //
 // Movement is axis-separated so sliding along a wall feels right instead of
 // stopping dead, and every candidate position is checked against Nav, which
 // answers with a floor height or a refusal. Colliders carry the floor they sit
 // on, so a bookshelf upstairs can't block you downstairs.
 // -----------------------------------------------------------------------------
+
+const LOOK_SENS = 0.0052;      // radians of camera turn per pixel dragged
+const TILT_SENS = 0.0032;      // radians of camera tilt per pixel dragged
+const ACCEL = 16;              // 1/s, speeding up
+const BRAKE = 20;              // 1/s, stopping
+const FACE_RATE = 14;          // 1/s, how fast the figure turns to its direction
+const RECENTRE_AFTER = 0.9;    // seconds without a manual look before the camera follows
+const RECENTRE_RATE = 1.15;    // radians per second, at a pure sidestep
+
+const wrap = (a) => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+
 export class Player {
   constructor(colliders, nav, appearance) {
     this.colliders = colliders;
     this.nav = nav;
     // Brisk. The building is about a hundred units end to end, and at 7.6 the
     // walk between the two far rooms was long enough to be a chore.
-    this.speed = 7.2;           // walking pace
-    this.runSpeed = 11.5;       // with Shift held
-    this.turnSpeed = 2.9;       // radians per second at full lock
+    this.speed = 7.4;           // walking pace
+    this.runSpeed = 12.5;       // with Shift held
+    this.turnSpeed = 2.6;       // radians per second, ← → or the right stick
     this.radius = 0.62;
-    this.heading = Math.PI;     // facing -z, toward the building
-    this._vel = new THREE.Vector2();   // local velocity: x = right, y = forward
+    this.heading = Math.PI;     // the camera's direction: -z, toward the building
+    this.facing = Math.PI;      // the figure's direction
+    this.tilt = 0;              // camera tilt asked for by dragging; the engine reads it
+    this._vel = new THREE.Vector2();   // world velocity: x, z
     this._speed = 0;            // |velocity|, kept for anything that reads it
-    this._turn = 0;             // current turn rate
-    this._bodyYaw = 0;          // body offset from the heading while sidestepping
+    this._sinceLook = 9;        // seconds since the camera was last turned by hand
     this._targetY = 0;
     this._stepAccum = 0;
     this._t = 0;
@@ -39,7 +58,7 @@ export class Player {
     this.group = new THREE.Group();
     this.figure = null;
 
-    this.lamp = new THREE.PointLight(0xffd9a0, 7, 8, 2);
+    this.lamp = new THREE.PointLight(0xffffff, 4, 8, 2);
     this.lamp.position.set(0, 2.2, 0);
     this.group.add(this.lamp);
 
@@ -64,12 +83,12 @@ export class Player {
   /** Face a direction outright (radians, 0 = +z). */
   setHeading(h) {
     this.heading = h;
+    this.facing = h;
     this.group.rotation.y = h;
-    this._turn = 0;
-    this._bodyYaw = 0;
+    this._sinceLook = 9;
   }
 
-  /** Unit vector the visitor is facing, on the floor plane. */
+  /** Unit vector along the camera's heading, on the floor plane. */
   forward(out = new THREE.Vector3()) {
     return out.set(Math.sin(this.heading), 0, Math.cos(this.heading));
   }
@@ -89,64 +108,64 @@ export class Player {
   update(dt, input) {
     this._t += dt;
     const cmd = this.revealed ? input.drive() : null;
-    const throttle = cmd?.throttle ?? 0;
-    const strafe = cmd?.strafe ?? 0;
-    const turnIn = cmd?.turn ?? 0;
+    const mx = cmd?.x ?? 0, my = cmd?.y ?? 0;
     const top = cmd?.run ? this.runSpeed : this.speed;
 
-    // Turning eases in and out a little, so a tap of A is a small correction
-    // and holding it is a smooth pivot. D always swings you (and the view)
-    // to the right, whether you are walking forwards or stepping back.
-    this._turn += (turnIn - this._turn) * Math.min(dt * 12, 1);
-    this.heading -= this._turn * this.turnSpeed * dt;
-    this.heading = ((this.heading + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    // ---- the camera: by hand first --------------------------------------
+    const looked = cmd ? Math.abs(cmd.lookX) + Math.abs(cmd.lookY) + Math.abs(cmd.turn) : 0;
+    if (cmd) {
+      this.heading -= cmd.lookX * LOOK_SENS + cmd.turn * this.turnSpeed * dt;
+      this.tilt = THREE.MathUtils.clamp(this.tilt + cmd.lookY * TILT_SENS, -0.2, 0.3);
+    }
+    this._sinceLook = looked > 0 ? 0 : this._sinceLook + dt;
 
-    // The wanted velocity in the visitor's own frame. Diagonals are not
-    // faster than straight lines; stepping back and sideways is a little
-    // slower than walking forward, the way people move.
-    let wx = strafe, wy = throttle;
-    const len = Math.hypot(wx, wy);
-    if (len > 1) { wx /= len; wy /= len; }
-    wx *= top * 0.8;
-    wy *= wy >= 0 ? top : top * 0.55;
-    const accel = Math.hypot(wx, wy) > this._vel.length() ? 7 : 10;
-    const k = Math.min(dt * accel, 1);
+    // ---- wanted velocity, in the world, relative to the camera -----------
+    const f = this.forward(_fwd);
+    const rx = -f.z, rz = f.x;                      // right of the heading
+    const wx = (f.x * my + rx * mx) * top;
+    const wz = (f.z * my + rz * mx) * top;
+    const pushing = mx !== 0 || my !== 0;
+    const k = Math.min(dt * (pushing ? ACCEL : BRAKE), 1);
     this._vel.x += (wx - this._vel.x) * k;
-    this._vel.y += (wy - this._vel.y) * k;
-    if (this._vel.lengthSq() < 0.0004 && !throttle && !strafe) this._vel.set(0, 0);
+    this._vel.y += (wz - this._vel.y) * k;
+    if (!pushing && this._vel.lengthSq() < 0.01) this._vel.set(0, 0);
     this._speed = this._vel.length();
 
-    // The body leans into a sidestep: it turns toward where it is going
-    // (never all the way round when backing off), while the heading — and the
-    // camera behind it — stays where it was.
-    const wantYaw = this._speed > 0.3 && Math.abs(this._vel.x) > 0.05
-      ? Math.atan2(-this._vel.x, Math.abs(this._vel.y)) : 0;
-    this._bodyYaw += (wantYaw - this._bodyYaw) * Math.min(dt * 10, 1);
-    this.group.rotation.y = this.heading + this._bodyYaw;
+    // ---- the figure turns to face where it is going ----------------------
+    if (pushing && this._speed > 0.4) {
+      const want = Math.atan2(this._vel.x, this._vel.y);
+      this.facing = wrap(this.facing + wrap(want - this.facing) * Math.min(dt * FACE_RATE, 1));
+    }
+    this.group.rotation.y = this.facing;
+
+    // ---- and the camera comes round behind a long sideways walk ----------
+    // Only the sideways part counts: walking straight toward the camera (S)
+    // must not swing it, or you could never walk back the way you came.
+    if (pushing && this._sinceLook > RECENTRE_AFTER && Math.abs(mx) > 0.05) {
+      const off = wrap(this.facing - this.heading);
+      this.heading += Math.sin(off) * RECENTRE_RATE * Math.abs(mx) * dt;
+    }
+    this.heading = wrap(this.heading);
 
     this.moving = false;
-    if (this._speed && this.revealed) {
-      const f = this.forward(_fwd);
-      // right of the heading, on the floor: (-cos h, 0, sin h)
-      const rx = -f.z, rz = f.x;
-      const dx = (f.x * this._vel.y + rx * this._vel.x) * dt;
-      const dz = (f.z * this._vel.y + rz * this._vel.x) * dt;
-      const movedX = this._tryAxis('x', dx);
-      const movedZ = this._tryAxis('z', dz);
+    if (this._speed > 0.01 && this.revealed) {
+      const movedX = this._tryAxis('x', this._vel.x * dt);
+      const movedZ = this._tryAxis('z', this._vel.y * dt);
+      // Blocked on one axis: drop that part of the velocity and keep the
+      // other, which is what sliding along a wall is.
+      if (!movedX) this._vel.x *= 0.2;
+      if (!movedZ) this._vel.y *= 0.2;
 
       if (movedX || movedZ) {
         this.moving = this._speed > 0.6;
         this._stepAccum += this._speed * dt;
         if (this._stepAccum > 2.1) { this._stepAccum = 0; this.onFootstep(); }
-      } else {
-        // walked into something: stop pushing rather than skating on the spot
-        this._vel.multiplyScalar(0.5);
       }
     }
 
-    this.group.position.y += (this._targetY - this.group.position.y) * Math.min(dt * 10, 1);
-    this.figure.animate(this._t, this.moving);
-    this.lamp.intensity = 7 + Math.sin(this._t * 5) * 0.8;
+    this.group.position.y += (this._targetY - this.group.position.y) * Math.min(dt * 12, 1);
+    this.figure.animate(this._t, this.moving, this._speed / this.speed);
+    this.lamp.intensity = 4;
   }
 
   /** Try to move on one axis; commit only if there's a legal floor and no prop. */

@@ -78,7 +78,7 @@ export class Engine {
     // from above and hopeless on the approach road, where you look straight out
     // at a horizon and it reads as an empty white void.
     this.scene.background = skyTexture();
-    this.scene.fog = new THREE.Fog('#f0e2cc', 130, 300);
+    this.scene.fog = new THREE.Fog('#e6f2e0', 130, 300);
 
     // ---- chase camera ----------------------------------------------------
     // `zoom` scales the boom: 1 is the default framing, <1 closer, >1 further.
@@ -92,6 +92,8 @@ export class Engine {
     this._camLook = new THREE.Vector3(0, 1.5, 0);    // eased look point
     this._camPos = new THREE.Vector3(0, 10, 10);     // eased camera position
     this._camYaw = Math.PI;                           // eased yaw
+    this.camTilt = 0;                                 // radians above or below the default angle
+    this._camTilt = 0;
     this._chase = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
     this._snap = true;
     // Optional hook that shortens the boom so the camera never ends up inside
@@ -235,8 +237,11 @@ export class Engine {
     // Behind and above. High enough to see over the furniture (and over the
     // 8-unit walls at the default zoom), close enough to still read as
     // following a person rather than watching a map.
-    let back = 8.6 * zoom;
-    let up = 8.2 * zoom;
+    // The boom is 11.9 units long at 43.6 degrees by default; dragging up or
+    // down tilts it a little either way.
+    const elev = 0.761 + this._camTilt;
+    let back = Math.cos(elev) * 11.88 * zoom;
+    let up = Math.sin(elev) * 11.88 * zoom;
     if (this.constrainCamera) {
       const c = this.constrainCamera(target, fx, fz, back, up);
       if (c) { back = c.back; up = c.up; }
@@ -340,18 +345,18 @@ export class Engine {
     if (Math.abs(this.zoom - this.targetZoom) > 0.0005) {
       this.zoom += (this.targetZoom - this.zoom) * Math.min(dt * 4, 1);
     }
-    // The yaw lags the visitor's heading a little — the camera swings round
-    // behind you as you turn, rather than being bolted to your back.
     const dy = ((this.camHeading - this._camYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    this._camYaw += this._snap ? dy : dy * Math.min(dt * 3.2, 1);
+    // Stiff, not bolted: a dragged look has to feel like it is under the hand.
+    this._camYaw += this._snap ? dy : dy * Math.min(dt * 16, 1);
+    this._camTilt += (this.camTilt - this._camTilt) * (this._snap ? 1 : Math.min(dt * 12, 1));
     const pose = this.chasePose(this.camTarget, this._camYaw);
     if (this._snap) {
       this._camPos.copy(pose.pos);
       this._camLook.copy(pose.look);
       this._snap = false;
     } else {
-      this._camPos.lerp(pose.pos, Math.min(dt * 7, 1));
-      this._camLook.lerp(pose.look, Math.min(dt * 9, 1));
+      this._camPos.lerp(pose.pos, Math.min(dt * 12, 1));
+      this._camLook.lerp(pose.look, Math.min(dt * 12, 1));
     }
     this.camera.position.copy(this._camPos);
     this.camera.lookAt(this._camLook);
@@ -431,13 +436,13 @@ function skyTexture() {
   // Warm at the horizon, cool overhead — the light in the reference is a low
   // sun, so the sky is peach where it meets the ground and only turns blue well
   // above the eye line. A cool grey horizon was most of what read as grim.
-  grad.addColorStop(0.00, '#86bde2');
-  grad.addColorStop(0.28, '#a9d3e8');
-  grad.addColorStop(0.44, '#d3e6ea');
-  grad.addColorStop(0.53, '#f2e2cf');
-  grad.addColorStop(0.60, '#f7d9b8');
-  grad.addColorStop(0.74, '#f3ddc6');
-  grad.addColorStop(1.00, '#e8dcc8');
+  grad.addColorStop(0.00, '#5d7be6');
+  grad.addColorStop(0.28, '#8fb4ee');
+  grad.addColorStop(0.44, '#9fe6ec');
+  grad.addColorStop(0.53, '#ddf3d6');
+  grad.addColorStop(0.60, '#f2ecdc');
+  grad.addColorStop(0.74, '#f2ecdc');
+  grad.addColorStop(1.00, '#eaf3e2');
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
 

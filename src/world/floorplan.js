@@ -33,28 +33,31 @@ export const DOOR_H = 5.4;        // clear height of an interior doorway
 
 // ---------------------------------------------------------------- rooms -----
 // `purpose` shows on the dark room card before you first walk in; `blurb` is
-// the line that fades in underneath once you have.
+// the line that fades in underneath once you have. Walls are cream throughout;
+// each room is told apart by `floorTint` (the colour of its boards) and by
+// `accent`, which the interface picks up when you walk in.
 export const ROOMS = [
   {
     id: 'lobby',
     name: 'Coffee Lobby',
-    purpose: 'Arrivals, caffeine, and loitering with intent',
-    blurb: 'Where every project starts as a conversation.',
-    accent: '#c9822f',
+    purpose: 'The entrance, with coffee and the Curator',
+    blurb: 'Ask the Curator if you are not sure where to go.',
+    accent: '#b9e3b0',
     x0: -12, x1: 12, z0: 12, z1: 30, y: 0, h: WALL_H,
     floor: 'tile',
-    wallTint: '#d3c3a2',
+    wallTint: '#f0e9d8',
     lit: true,               // the room you arrive in — never shrouded
   },
   {
     id: 'hall',
     name: 'Hall of Fame',
-    purpose: 'The lab\'s work, on plinths, under lamps',
-    blurb: 'Six things we made. Walk up to any of them.',
-    accent: '#c9a24a',
+    purpose: 'The lab\'s projects, on display',
+    blurb: 'Four projects and the lab\'s mark. Walk up to any of them.',
+    accent: '#f4d23c',
     x0: -16, x1: 16, z0: -11.5, z1: 12, y: 0, h: WALL_H,
     floor: 'wood_floor',
-    wallTint: '#c7b190',
+    wallTint: '#f0e9d8',
+    floorTint: '#efe6cf',
   },
   {
     // One room, two areas, no wall between them. The robotics bays and the
@@ -64,14 +67,15 @@ export const ROOMS = [
     // the change from concrete underfoot to boards.
     id: 'lab',
     name: 'Research Lab',
-    purpose: 'A creative robotics studio',
-    blurb: 'Arms, rotors, plotters and paint, on one floor.',
-    accent: '#e0673c',
+    purpose: 'Robotics and the creative studio',
+    blurb: 'Robot arms, drones, pen plotters and screens in one room.',
+    accent: '#3fc8d8',
     x0: -60, x1: -16, z0: -11.5, z1: 12, y: 0, h: WALL_H,
     // Boards the full length. The concrete-to-wood change on the old wall line
     // was re-drawing the division the merge was supposed to remove.
     floor: 'wood_floor',
-    wallTint: '#c9b79a',
+    wallTint: '#f0e9d8',
+    floorTint: '#c9edf0',
   },
   {
     // Positioned off the *lobby*, not off the research wing, and that is the
@@ -83,31 +87,34 @@ export const ROOMS = [
     id: 'classroom',
     name: 'The Classroom',
     purpose: 'Courses, and lectures open to anyone',
-    blurb: 'Turn left at the door. No enrolment required.',
-    accent: '#5e8a5a',
+    blurb: 'The open lectures need no registration.',
+    accent: '#6f8bea',
     x0: -38, x1: -12, z0: 12, z1: 30, y: 0, h: WALL_H,
     floor: 'wood_floor',
-    wallTint: '#cfc0a0',
+    wallTint: '#f0e9d8',
+    floorTint: '#d3dbf7',
   },
   {
     id: 'partners',
-    name: 'Partners Room',
-    purpose: 'The case for backing this work',
-    blurb: 'Walk the wall from the claim to the way to reply.',
-    accent: '#b08d46',
+    name: 'Partners + Sponsors',
+    purpose: 'Our sponsors, and how to work with us',
+    blurb: 'The sponsor wall faces the door. The boards on the walls explain how a partnership works.',
+    accent: '#9e6fd8',
     x0: 16, x1: 38, z0: -11.5, z1: 12, y: 0, h: WALL_H,
     floor: 'wood_floor',
-    wallTint: '#d8c4a4',
+    wallTint: '#f0e9d8',
+    floorTint: '#dfd0f3',
   },
   {
     id: 'library',
     name: 'Library',
-    purpose: 'The long view — reading, writing, and argument',
-    blurb: 'Four shelves, one question, asked four ways.',
-    accent: '#b06a3a',
+    purpose: 'Books, theses and the four research areas',
+    blurb: 'One shelf for each research area.',
+    accent: '#f2ecdc',
     x0: -16, x1: 16, z0: -30, z1: -8, y: UPPER_Y, h: WALL_H,
     floor: 'wood_floor',
-    wallTint: '#cdb590',
+    wallTint: '#f0e9d8',
+    floorTint: '#7f97ee',
   },
 ];
 
@@ -119,50 +126,50 @@ export const ROOM_BY_ID = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
 // openings are ranges along the wall's run; each gets a lintel above it.
 export const WALLS = [
   // ---- lobby shell -----------------------------------------------------
-  { axis: 'z', at: 30, from: -12, to: 12, y: 0, h: WALL_H, tint: '#d3c3a2',
+  { axis: 'z', at: 30, from: -12, to: 12, y: 0, h: WALL_H, tint: '#f0e9d8',
     openings: [{ from: -2.2, to: 2.2, h: 5.6 }], exterior: true },
   // the lobby's west wall is now an interior one, with the classroom door in it
-  { axis: 'x', at: -12, from: 12, to: 30, y: 0, h: WALL_H, tint: '#d3c3a2',
+  { axis: 'x', at: -12, from: 12, to: 30, y: 0, h: WALL_H, tint: '#f0e9d8',
     openings: [{ from: CLASS_DOOR_Z - DOOR_W / 2, to: CLASS_DOOR_Z + DOOR_W / 2, h: DOOR_H }] },
-  { axis: 'x', at: -38, from: 12, to: 30, y: 0, h: WALL_H, tint: '#cfc0a0', exterior: true },
-  { axis: 'z', at: 30, from: -38, to: -12, y: 0, h: WALL_H, tint: '#cfc0a0', exterior: true },
-  { axis: 'x', at: 12, from: 12, to: 30, y: 0, h: WALL_H, tint: '#d3c3a2', exterior: true },
+  { axis: 'x', at: -38, from: 12, to: 30, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'z', at: 30, from: -38, to: -12, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'x', at: 12, from: 12, to: 30, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
 
   // ---- the whole southern face, with the lobby↔hall doorway in it -------
-  { axis: 'z', at: 12, from: -60, to: 38, y: 0, h: WALL_H, tint: '#cbb894',
+  { axis: 'z', at: 12, from: -60, to: 38, y: 0, h: WALL_H, tint: '#f0e9d8',
     openings: [{ from: -DOOR_W / 2, to: DOOR_W / 2, h: DOOR_H }] },
 
   // ---- hall ↔ wings ----------------------------------------------------
-  { axis: 'x', at: -16, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#cbb894',
+  { axis: 'x', at: -16, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#f0e9d8',
     openings: [{ from: -DOOR_W / 2, to: DOOR_W / 2, h: DOOR_H }] },
   // The studio doorway sits at z = +8, not on centre. The staircase runs up the
   // inside of this wall between z = 4 and z = -8, so a door on centre opened
   // straight into the underside of the stairs and the studio was unreachable.
-  { axis: 'x', at: 16, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#cbb894',
+  { axis: 'x', at: 16, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#f0e9d8',
     openings: [{ from: STUDIO_DOOR_Z - DOOR_W / 2, to: STUDIO_DOOR_Z + DOOR_W / 2, h: DOOR_H }] },
 
   // ---- outer east / west -----------------------------------------------
-  { axis: 'x', at: -60, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#c9b79a', exterior: true },
-  { axis: 'x', at: 38, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#d8c4a4', exterior: true },
+  { axis: 'x', at: -60, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'x', at: 38, from: -11.5, to: 12, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
 
   // ---- northern face of the wings (the middle stretch is the library
   //      plinth, raised in Building.js) -----------------------------------
-  { axis: 'z', at: -11.5, from: -60, to: -16, y: 0, h: WALL_H, tint: '#c9b79a', exterior: true },
-  { axis: 'z', at: -11.5, from: 16, to: 38, y: 0, h: WALL_H, tint: '#d8c4a4', exterior: true },
+  { axis: 'z', at: -11.5, from: -60, to: -16, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'z', at: -11.5, from: 16, to: 38, y: 0, h: WALL_H, tint: '#f0e9d8', exterior: true },
 
   // ---- library, upstairs ------------------------------------------------
   // south face: solid at the edges, a door from the landing, and a long
   // railed overlook down into the hall.
-  { axis: 'z', at: -11.5, from: -16, to: -13.5, y: UPPER_Y, h: WALL_H, tint: '#cdb590' },
-  { axis: 'z', at: -11.5, from: 5.5, to: 9.4, y: UPPER_Y, h: WALL_H, tint: '#cdb590' },
-  { axis: 'z', at: -11.5, from: 13.6, to: 16, y: UPPER_Y, h: WALL_H, tint: '#cdb590' },
+  { axis: 'z', at: -11.5, from: -16, to: -13.5, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8' },
+  { axis: 'z', at: -11.5, from: 5.5, to: 9.4, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8' },
+  { axis: 'z', at: -11.5, from: 13.6, to: 16, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8' },
   // the header above the overlook + doorway, so the wall still reads as a wall
-  { axis: 'z', at: -11.5, from: -13.5, to: 5.5, y: UPPER_Y + DOOR_H, h: WALL_H - DOOR_H, tint: '#cdb590' },
-  { axis: 'z', at: -11.5, from: 9.4, to: 13.6, y: UPPER_Y + DOOR_H, h: WALL_H - DOOR_H, tint: '#cdb590' },
+  { axis: 'z', at: -11.5, from: -13.5, to: 5.5, y: UPPER_Y + DOOR_H, h: WALL_H - DOOR_H, tint: '#f0e9d8' },
+  { axis: 'z', at: -11.5, from: 9.4, to: 13.6, y: UPPER_Y + DOOR_H, h: WALL_H - DOOR_H, tint: '#f0e9d8' },
 
-  { axis: 'x', at: -16, from: -30, to: -11.5, y: UPPER_Y, h: WALL_H, tint: '#cdb590', exterior: true },
-  { axis: 'x', at: 16, from: -30, to: -11.5, y: UPPER_Y, h: WALL_H, tint: '#cdb590', exterior: true },
-  { axis: 'z', at: -30, from: -16, to: 16, y: UPPER_Y, h: WALL_H, tint: '#cdb590', exterior: true },
+  { axis: 'x', at: -16, from: -30, to: -11.5, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'x', at: 16, from: -30, to: -11.5, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8', exterior: true },
+  { axis: 'z', at: -30, from: -16, to: 16, y: UPPER_Y, h: WALL_H, tint: '#f0e9d8', exterior: true },
 ];
 
 // ---------------------------------------------------------------- doors -----
@@ -177,7 +184,7 @@ export const DOORS = [
   { id: 'hall_lab', axis: 'x', at: -16, center: 0, w: DOOR_W, h: DOOR_H, y: 0,
     swing: 1, kind: 'lab', leaves: 1, room: 'lab', from: 'hall' },
   { id: 'hall_partners', axis: 'x', at: 16, center: STUDIO_DOOR_Z, w: DOOR_W, h: DOOR_H, y: 0,
-    swing: -1, kind: 'studio', leaves: 1, room: 'partners', from: 'hall' },
+    swing: -1, kind: 'studio', leaves: 1, room: 'partners', from: 'hall', propped: true },
   { id: 'landing_library', axis: 'z', at: -11.5, center: 11.5, w: 3.6, h: DOOR_H, y: UPPER_Y,
     swing: 1, kind: 'library', leaves: 1, room: 'library', from: 'hall' },
 ];

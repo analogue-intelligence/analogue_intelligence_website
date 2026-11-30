@@ -35,8 +35,8 @@ export function buildRoom() {
   floorMesh.receiveShadow = true; floorMesh.name = 'floor';
   group.add(floorMesh);
 
-  addRug(group, 0, 10.5, 3.2, 6, '#a3352e');    // red entrance runner
-  addRug(group, -6.5, 2, 6, 4, '#7a3550');
+  addRug(group, 0, 10.5, 3.2, 6, '#2e47a3');    // red entrance runner
+  addRug(group, -6.5, 2, 6, 4, '#2c3f83');
 
   // ---------------- WALLS (teal) ----------------
   const addWall = (x, z, w, d) => {
@@ -61,7 +61,7 @@ export function buildRoom() {
     const sg = stainedGlass(5, 6, 4, 6);
     sg.position.set(-HALF + 0.35, 5, z); sg.rotation.y = Math.PI / 2;
     group.add(sg);
-    group.add(placeGlow('#fff0c0', -HALF + 1, 5, z, 4));
+    group.add(placeGlow('#f2eddc', -HALF + 1, 5, z, 4));
     addSunPool(group, animate, -6.5, z, 4.5, 6);   // coloured light on the floor
   });
   // Back clerestory band, facing +z, up high
@@ -77,7 +77,7 @@ export function buildRoom() {
   addSunPool(group, animate, 6.5, 6, 4, 5);
 
   // wall pictures (framed) on the teal
-  [[-2, '#c98a3a'], [2, '#5b8f86'], [6, '#a85b7a']].forEach(([z, c]) => {
+  [[-2, '#f2cd2c'], [2, '#6bad66'], [6, '#435ec0']].forEach(([z, c]) => {
     const frame = box(0.14, 1.5, 1.1, PALETTE.woodDk); frame.position.set(-HALF + 0.5, 3.2, z);
     const art = box(0.05, 1.1, 0.8, c); art.position.set(-HALF + 0.6, 3.2, z);
     group.add(frame, art);
@@ -87,7 +87,7 @@ export function buildRoom() {
   const arch = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.28, 8, 16, Math.PI), mat(PALETTE.woodDk));
   arch.position.set(0, 3.4, HALF); arch.rotation.z = Math.PI; group.add(arch); // top arc
   [-2.0, 2.0].forEach((x) => { const p = box(0.4, 3.6, 0.5, PALETTE.woodDk); p.position.set(x, 1.8, HALF); group.add(p); });
-  const doormat = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.4), mat('#8a4a3a')); doormat.rotateX(-Math.PI / 2); doormat.position.set(0, 0.02, 11.8); group.add(doormat);
+  const doormat = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.4), mat('#314693')); doormat.rotateX(-Math.PI / 2); doormat.position.set(0, 0.02, 11.8); group.add(doormat);
 
   const door = new THREE.Group(); door.position.set(-1.8, 0, HALF - 0.1); // hinge at left of gap
   const panel = box(3.5, 3.4, 0.18, PALETTE.wood); panel.position.set(1.75, 1.9, 0); door.add(panel);
@@ -102,8 +102,8 @@ export function buildRoom() {
   sign.position.set(0, 5, HALF + 0.6); group.add(sign);
   const signBar = box(4.4, 0.12, 0.12, PALETTE.woodDk); signBar.position.set(0, 5.7, HALF + 0.6); group.add(signBar);
   // exterior stoop + a strip of ground so "outside" reads during the intro
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), mat('#b9b39a')); ground.rotateX(-Math.PI / 2); ground.position.set(0, -0.02, HALF + 7); group.add(ground);
-  for (let i = 0; i < 2; i++) { const st = box(4, 0.3, 1.2, '#9a9078'); st.position.set(0, 0.15, HALF + 0.9 + i * 1.2); group.add(st); }
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), mat('#a592c1')); ground.rotateX(-Math.PI / 2); ground.position.set(0, -0.02, HALF + 7); group.add(ground);
+  for (let i = 0; i < 2; i++) { const st = box(4, 0.3, 1.2, '#8268aa'); st.position.set(0, 0.15, HALF + 0.9 + i * 1.2); group.add(st); }
 
   // =========================== GROUND FLOOR PROPS ===========================
 
@@ -136,7 +136,7 @@ export function buildRoom() {
 
   // globe → extra interactable ("how the lab works")
   const globeStand = box(0.4, 1.0, 0.4, PALETTE.woodDk); globeStand.position.set(9.5, 0.5, 6); group.add(globeStand);
-  const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), mat('#3f7fae', { flat: true }));
+  const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1), mat('#3b55b2', { flat: true }));
   globe.position.set(9.5, 1.4, 6);
   register('globe', new THREE.Vector3(9.5, 2.0, 6), globe); group.add(globe);
   colliders.push({ x: 9.5, z: 6, w: 0.5, d: 0.5, level: 'ground' });
@@ -171,7 +171,7 @@ export function buildRoom() {
     const bal = lathe([[0, 0], [0.06, 0.1], [0.03, 0.4], [0.07, 0.7], [0.03, 1.0]], PALETTE.cream, { segments: 8 });
     bal.position.set(st.x0 + 0.1, top, zc); bal.scale.y = 1; group.add(bal);
   }
-  const runner = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 9.2), mat('#9a3530'));
+  const runner = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 9.2), mat('#30479a'));
   runner.position.set((st.x0 + st.x1) / 2, 0, -1); runner.rotation.set(-Math.PI / 2 + 0.58, 0, 0); group.add(runner);
 
   // =========================== MEZZANINE ===========================
@@ -224,7 +224,7 @@ function addRug(group, x, z, w, d, color) {
 function addSunPool(group, animate, x, z, w, d) {
   const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-    color: 0xffdca0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+    color: 0xe9e1c5, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.position.set(x, 0.05, z); group.add(m);
   const base = 0.22, phase = Math.random() * 6;
   animate.push((dt) => { m.material.opacity = base + Math.sin(performance.now() * 0.0006 + phase) * 0.06; });
@@ -234,16 +234,16 @@ function addTiffanyDesk(group, x, y, z) {
   const stem = box(0.12, 0.5, 0.12, PALETTE.woodDk); stem.position.set(x, y + 0.25, z); group.add(stem);
   const shade = lathe([[0, 0], [0.32, 0.02], [0.34, 0.18], [0.1, 0.28]], PALETTE.glassGreen, { emissive: PALETTE.glassGreen, emissiveIntensity: 0.7, segments: 12 });
   shade.position.set(x, y + 0.55, z); group.add(shade);
-  const l = new THREE.PointLight(0xbfe6a0, 8, 5, 2); l.position.set(x, y + 0.5, z); group.add(l);
-  group.add(placeGlow('#cde6a0', x, y + 0.55, z, 1.6));
+  const l = new THREE.PointLight(0xc6ebc4, 8, 5, 2); l.position.set(x, y + 0.5, z); group.add(l);
+  group.add(placeGlow('#c6ebc4', x, y + 0.55, z, 1.6));
 }
 
 function addPendant(group, x, z, y = 7.0) {
-  const cord = box(0.04, 1.4, 0.04, '#2a2018'); cord.position.set(x, y + 0.7, z); group.add(cord);
+  const cord = box(0.04, 1.4, 0.04, '#1f182a'); cord.position.set(x, y + 0.7, z); group.add(cord);
   const shade = lathe([[0, 0], [0.55, 0.05], [0.6, 0.35], [0.15, 0.5]], PALETTE.glassGreen, { emissive: PALETTE.glassGreen, emissiveIntensity: 0.85, segments: 14 });
   shade.position.set(x, y, z); group.add(shade);
-  const l = new THREE.PointLight(0xcfeeae, 16, 12, 2); l.position.set(x, y - 0.2, z); group.add(l);
-  group.add(placeGlow('#d6f0af', x, y, z, 3.2));
+  const l = new THREE.PointLight(0xd6f1d4, 16, 12, 2); l.position.set(x, y - 0.2, z); group.add(l);
+  group.add(placeGlow('#d8f1d6', x, y, z, 3.2));
 }
 
 function addBookshelf(group, colliders, x, z, level) {
@@ -269,9 +269,9 @@ function addPlant(group, x, z) {
 function addPatron(group, animate, x, z, coatColor, phase) {
   const p = new THREE.Group();
   const chair = box(0.9, 0.8, 0.9, PALETTE.wood); chair.position.y = 0.4;
-  const legs = box(0.8, 0.6, 1.0, '#33475a'); legs.position.set(0, 1.05, 0.15);
+  const legs = box(0.8, 0.6, 1.0, '#23336a'); legs.position.set(0, 1.05, 0.15);
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.6, 1.0, 7), mat(coatColor)); torso.position.y = 1.75;
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), mat('#e79a5c')); head.position.y = 2.5;
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), mat('#f4d64f')); head.position.y = 2.5;
   p.add(chair, legs, torso, head); p.position.set(x, 0, z);
   p.traverse((o) => { if (o.isMesh) o.castShadow = true; }); group.add(p);
   animate.push(() => { head.position.y = 2.5 + Math.sin(performance.now() * 0.0015 + phase) * 0.04; torso.rotation.y = Math.sin(performance.now() * 0.0007 + phase) * 0.08; });
@@ -282,16 +282,16 @@ function makeDust(half, height) {
   const pos = new Float32Array(N * 3), vel = new Float32Array(N);
   for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * half * 2; pos[i * 3 + 1] = Math.random() * height; pos[i * 3 + 2] = (Math.random() - 0.5) * half * 2; vel[i] = 0.1 + Math.random() * 0.2; }
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xfff2cf, size: 0.05, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xf6f3e7, size: 0.05, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
   const tick = (dt) => { const a = geo.attributes.position.array; for (let i = 0; i < N; i++) { a[i * 3 + 1] += vel[i] * dt; if (a[i * 3 + 1] > height) a[i * 3 + 1] = 0; a[i * 3] += Math.sin(performance.now() * 0.0003 + i) * dt * 0.12; } geo.attributes.position.needsUpdate = true; };
   return { points, tick };
 }
 
 function signTexture(text) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 140; const g = c.getContext('2d');
-  g.fillStyle = '#4a3420'; g.fillRect(0, 0, 512, 140);
-  g.strokeStyle = '#caa15a'; g.lineWidth = 6; g.strokeRect(10, 10, 492, 120);
-  g.fillStyle = '#efe7d3'; g.font = 'bold 44px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#312149'; g.fillRect(0, 0, 512, 140);
+  g.strokeStyle = '#f2cf32'; g.lineWidth = 6; g.strokeRect(10, 10, 492, 120);
+  g.fillStyle = '#edebe4'; g.font = '600 46px "Bitcount Prop Single", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, 256, 74);
   return new THREE.CanvasTexture(c);
 }

@@ -59,10 +59,10 @@ const engine = new Engine(canvas);
 // should read as an art studio with the windows open.
 // Interiors are roofed against the sun now (see buildInvisibleCeilings), so the
 // hemisphere carries more of the room than it did and can afford to.
-const hemi = new THREE.HemisphereLight(0xfff5e4, 0xd8c9a8, 1.95);
+const hemi = new THREE.HemisphereLight(0xf9f7f0, 0xd1cdbe, 1.95);
 engine.scene.add(hemi);
 
-const key = new THREE.DirectionalLight(0xfff2d8, 1.85);
+const key = new THREE.DirectionalLight(0xf8f6ee, 1.85);
 key.position.set(26, 40, 22);
 key.castShadow = true;
 key.shadow.mapSize.set(engine.settings.shadowMap, engine.settings.shadowMap);
@@ -82,7 +82,7 @@ key.shadow.normalBias = 0.03;
 key.shadow.radius = 3.2;
 engine.scene.add(key, key.target);
 
-const fill = new THREE.DirectionalLight(0xc2dcea, 0.62);
+const fill = new THREE.DirectionalLight(0xc1caea, 0.62);
 fill.position.set(-30, 22, -26);
 engine.scene.add(fill);
 
@@ -390,7 +390,7 @@ const raise = () => {
     // the chase camera rides behind whichever way you are facing
     look.copy(player.position);
     look.y += 1.4;
-    if (!prologue.ownsPlayer) engine.follow(look, player.heading);
+    if (!prologue.ownsPlayer) { engine.follow(look, player.heading); engine.camTilt = player.tilt; }
 
     // Keep the sun tracking the player so shadows stay crisp across a big
     // plan — centred a little ahead of them, because that is where the
@@ -422,8 +422,10 @@ const raise = () => {
   // but can never prevent it.
   const boot = document.createElement('div');
   boot.className = 'booting';
-  boot.innerHTML = `<div class="booting-mark">Analogue Intelligence</div>
-    <div class="booting-bar"><span></span></div>`;
+  const tiles = ['mint', 'violet', 'mint', 'violet', 'cyan', 'cyan', 'cyan', 'violet', 'royal'];
+  boot.innerHTML = `<div class="booting-bar" aria-hidden="true">${tiles.map((t, i) =>
+    `<i style="--t:var(--c-${t});--i:${i}"></i>`).join('')}</div>
+    <div class="booting-mark">Raising the building</div>`;
   ui.appendChild(boot);
   requestAnimationFrame(() => boot.classList.add('on'));
 
@@ -441,4 +443,14 @@ const raise = () => {
   });
 };
 
-requestAnimationFrame(() => requestAnimationFrame(() => raise()));
+// Signs, plaques and room names are drawn onto canvases with the site's own
+// typefaces, and a canvas cannot wait for a font the way a page can: if the
+// face has not arrived it silently draws in a fallback and stays that way. So
+// the fonts are asked for first, with a short limit so a slow one cannot hold
+// the building up.
+const faces = ['500 40px "Bitcount Prop Single"', '700 40px "Sometype Mono"', '500 40px "Host Grotesk"'];
+const fontsIn = document.fonts?.load
+  ? Promise.all(faces.map((f) => document.fonts.load(f).catch(() => null)))
+  : Promise.resolve();
+Promise.race([fontsIn, new Promise((r) => setTimeout(r, 2500))])
+  .then(() => requestAnimationFrame(() => requestAnimationFrame(() => raise())));

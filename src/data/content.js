@@ -7,19 +7,33 @@
 //
 // ⚠ LINKS: these point at the analogue-intelligence org with the repository
 // names the projects are most likely to use. Check them before you ship.
+// FOUNDMUSIC has no link yet: add `action: { label, href }` when it has one.
 // -----------------------------------------------------------------------------
+
+import { SPONSORS, SPONSOR_PITCH } from './sponsors.js';
 
 export const ORG = 'https://github.com/analogue-intelligence';
 export const EMAIL = 'mailto:m.verano.merino@vu.nl';
 
+/** The sponsor wall's text is written from the sponsor list, so it cannot drift. */
+function sponsorLines() {
+  const named = SPONSORS.map((s) => `${s.name} (${s.kind.toLowerCase()})`);
+  const list = named.length > 1
+    ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`
+    : named[0];
+  return named.length
+    ? `The lab is currently supported by ${list}.`
+    : 'The wall is new and every tile on it is open.';
+}
+
 export const CATEGORIES = {
-  vision: { label: 'The Lab', color: '#c9a24a' },
-  software: { label: 'Software Engineering', color: '#c97a3a' },
-  ai: { label: 'Artificial Intelligence', color: '#b4547e' },
-  robotics: { label: 'Robotics & Hardware', color: '#4f7d93' },
-  creative: { label: 'Creative Technology', color: '#8a5aa0' },
-  people: { label: 'The Team', color: '#5e8a6a' },
-  contact: { label: 'Get In Touch', color: '#c9822f' },
+  vision: { label: 'The Lab', color: '#f2ecdc' },
+  software: { label: 'Software Engineering', color: '#6f8bea' },
+  ai: { label: 'Artificial Intelligence', color: '#9e6fd8' },
+  robotics: { label: 'Robotics & Hardware', color: '#3fc8d8' },
+  creative: { label: 'Creative Technology', color: '#b9e3b0' },
+  people: { label: 'The Team', color: '#c6a8ec' },
+  contact: { label: 'Get In Touch', color: '#f4d23c' },
 };
 
 // RESTBENCH and GUARDIAN were removed from the Hall of Fame at the author's
@@ -29,58 +43,71 @@ export const CATEGORIES = {
 // lb_espresso was removed: its floating label overlapped the Curator. To bring
 // it back, restore the entry and the ctx.interact() call in rooms/lobby.js, but
 // move the machine along the bar first.
+//
+// House style, the same as plain/copy.js: say the thing literally. No
+// metaphors where a plain phrase exists, no flourishes, no dashes. `tag` (the
+// chip over the object) describes the object you are looking at.
 export const CONTENT = {
   // ======================================================= HALL OF FAME ====
   ex_zephyr: {
     category: 'robotics',
     title: 'ZEPHYR',
-    tag: 'A quadrotor, mid-hover',
+    tag: 'A quadrotor drone',
     subtitle: 'Zonal Escape and Potential Hybrid Routing',
     body: [
-      'A tri-mode navigation framework for UAVs flying through cluttered, moving environments. A Gaussian subharmonic potential field handles open space, an inverse-power field handles close quarters, and a learned PPO escape policy takes over when the drone gets pinned.',
-      'The interesting part is the mode controller. A reactive Schmitt trigger switches too late in dynamic scenes, so the current version rolls the plan forward and switches on what is about to happen rather than what already has.',
-      'Ablations across six configurations show a Pareto trade-off rather than a clean win: the full stack gives the best path smoothness and obstacle clearance, while the escape policy recovers from every freeze it is handed but is limited by how quickly a freeze is detected in the first place.',
+      'A navigation framework for drones flying through cluttered rooms where obstacles move. It has three modes. A Gaussian subharmonic potential field handles open space. An inverse-power field handles tight spaces. A reinforcement learning policy trained with PPO takes over when the drone gets stuck.',
+      'Most of the work is in the controller that chooses the mode. A reactive Schmitt trigger switches too late when obstacles move, so the current version predicts the next few steps and switches based on that prediction.',
+      'We compared six configurations. The full system has the smoothest paths and the most clearance from obstacles. The escape policy recovered the drone every time it was triggered, but it can only help once a stuck state has been detected, and detection is the slow part. No configuration was best on every measure.',
     ],
-    action: { label: 'Read the code →', href: `${ORG}/zephyr` },
+    action: { label: 'Read the code', href: `${ORG}/zephyr` },
   },
 
   ex_atlas: {
     category: 'ai',
     title: 'ATLAS',
-    tag: 'A scuffed match ball',
+    tag: 'A football',
     subtitle: 'Action Target Landscape Analysis System',
     body: [
-      'A pass-ranking framework that scores every available option on the pitch using four geometric penalties — triangle, vector, radius and direction — instead of an opaque learned scorer.',
-      'Evaluated on StatsBomb event data from Euro 2020 and 2024, with hit-rate at three as the primary metric, plus ablations and sensitivity analysis over each penalty term.',
-      'The aim is a model a coach can argue with: every ranking decomposes into four numbers you can point at on a diagram.',
+      'A system that ranks every pass available to a football player. Each option is scored with four geometric penalties (triangle, vector, radius and direction) instead of one learned model.',
+      'It was evaluated on StatsBomb event data from Euro 2020 and Euro 2024. The main metric is hit rate at three, and each penalty term was tested with ablations and a sensitivity analysis.',
+      'Because every ranking is the sum of four numbers, a coach can see why one pass was ranked above another and check it on a diagram.',
     ],
-    action: { label: 'Read the code →', href: `${ORG}/atlas` },
+    action: { label: 'Read the code', href: `${ORG}/atlas` },
   },
 
   ex_daedalus: {
     category: 'creative',
     title: 'DAEDALUS',
-    tag: 'A print still drying',
-    subtitle: 'Poems, embedded and drawn',
+    tag: 'A plotted print on an easel',
+    subtitle: 'Generating artwork from poems',
     body: [
-      'A generative system that reads a poem, maps its word embeddings through a CPPN evolved with NEAT, and renders the result as vector artwork scored on analytic aesthetic measures.',
-      'Colour comes from CLIP. Fitness combines colourfulness, balance and symmetry terms drawn from the image-aesthetics literature.',
-      'Somewhere between a research artefact and a printmaking studio: the same pipeline produces the paper and the plots in it.',
+      'A system that turns a poem into an image. The word embeddings of the poem are passed through a CPPN evolved with NEAT, and the output is rendered as vector artwork.',
+      'Colour is chosen with CLIP. Each image is scored on colourfulness, balance and symmetry, using measures from the image aesthetics literature.',
+      'The images in the paper were produced by the same pipeline and drawn on the lab\'s pen plotter.',
     ],
-    action: { label: 'Read the code →', href: `${ORG}/daedalus` },
+    action: { label: 'Read the code', href: `${ORG}/daedalus` },
   },
 
-
+  ex_foundmusic: {
+    category: 'creative',
+    title: 'FOUNDMUSIC',
+    tag: 'A speaker and a recorder',
+    subtitle: 'Transforming found sounds with granular synthesis',
+    body: [
+      'A system that makes new soundscapes from everyday recordings. The recordings are cut into very short grains of sound, and each grain is described with DSP audio features.',
+      'A Markov chain transition matrix then decides which grain follows which, and the grains are played back with granular synthesis. The aim is output that sounds varied while still coming from the original material.',
+    ],
+  },
 
   ex_origin: {
     category: 'vision',
     title: 'Analogue Intelligence Lab',
-    tag: 'Nested squares, glowing faintly',
-    subtitle: 'Software Engineering for Creative & Physical Systems',
+    tag: 'The lab\'s mark: nested squares',
+    subtitle: 'Software engineering for creative and physical systems',
     body: [
-      'A research group at the intersection of software engineering and creative computing, studying how intelligent systems are built, embodied, and understood.',
-      'We treat models, hardware, engineering and art as one practice rather than four departments. Less interested in intelligence measured on a leaderboard than in intelligence that holds up in a room with furniture in it.',
-      'The nested squares are for Josef Albers, who spent decades proving that a colour is never one thing on its own.',
+      'A research group working between software engineering and creative computing. We study how intelligent systems are built, how they behave in the physical world, and how people understand them.',
+      'Software, models, hardware and art are worked on by the same people rather than by separate teams. We are interested in systems that keep working in a real room, not only on a benchmark.',
+      'The nested squares refer to Josef Albers, whose work showed that the same colour looks different depending on the colours around it.',
     ],
   },
 
@@ -88,35 +115,35 @@ export const CONTENT = {
   rb_arm: {
     category: 'robotics',
     title: 'The arm',
-    tag: 'Six axes, currently idle',
+    tag: 'A six-axis robot arm',
     body: [
-      'A manipulator is the cheapest way to find out whether a policy actually understands what it is doing. Simulation forgives a plan that is nearly right; a gripper does not.',
-      'Most of what we learn here is about the gap: reward shaping that looked principled in a notebook, curriculum stages that collapse the moment contact dynamics enter the picture.',
+      'A robot arm is the cheapest way to test whether a control policy works outside simulation. A simulator accepts a plan that is almost right. A real gripper drops the object.',
+      'Most of what we learn here is about that difference. Reward shaping that worked in a notebook, or a training curriculum that worked in simulation, often fails once real contact forces are involved.',
     ],
   },
   rb_quadruped: {
     category: 'robotics',
     title: 'Legged locomotion',
-    tag: 'A quadruped, powered down',
+    tag: 'A four-legged robot, switched off',
     body: [
-      'Walking is a controlled fall that keeps being interrupted. Legged platforms are where reinforcement learning stops being an optimisation problem and becomes a question about balance, latency and torque limits.',
+      'Walking robots have to stay balanced while every step shifts their weight. On a legged platform, reinforcement learning has to deal with balance, sensor latency and the torque limits of each motor, not only with the reward.',
     ],
   },
   rb_dronecage: {
     category: 'robotics',
     title: 'The flight cage',
-    tag: 'Netting, scuffed props, spare batteries',
+    tag: 'A netted cage with drone parts',
     body: [
-      'Where ZEPHYR gets tested against things that move. Every scenario in the ablation study started as a taped-out floor plan in here.',
-      'The failure taxonomy on the whiteboard came from watching the same crash happen four different ways and finally admitting they were four different failures.',
+      'ZEPHYR is tested here against moving obstacles. Every scenario in the ablation study was first marked out with tape on this floor.',
+      'The list of failure types on the whiteboard came from watching what looked like the same crash happen four times and realising it had four different causes.',
     ],
   },
   rb_bench: {
     category: 'robotics',
     title: 'The bench',
-    tag: 'Solder, spare parts, a scope',
+    tag: 'Soldering iron, parts and an oscilloscope',
     body: [
-      'Nothing in the lab reaches a plinth without spending time here first. The oscilloscope settles most arguments faster than the logs do.',
+      'Every hardware project in the lab is built and repaired here before it goes on display. When the logs and the hardware disagree, we check the signals on the oscilloscope.',
     ],
   },
 
@@ -124,25 +151,25 @@ export const CONTENT = {
   st_plotter: {
     category: 'creative',
     title: 'The pen plotter',
-    tag: 'Mid-drawing, ink still wet',
+    tag: 'A UUNA TEK pen plotter, drawing',
     body: [
-      'Where DAEDALUS output stops being an SVG and starts being an object. A plotter is an unforgiving critic: a composition that reads well on a screen often falls apart at pen width.',
+      'DAEDALUS output is drawn here, on pen plotters supplied by UUNA TEK. A plotter shows problems a screen hides: lines that look fine on a monitor can merge or disappear at the width of a real pen.',
     ],
   },
   st_mediawall: {
     category: 'creative',
     title: 'The media wall',
-    tag: 'Four feeds, one signal chain',
+    tag: 'Four screens',
     body: [
-      'Real-time work — TouchDesigner patches, camera feeds, shader sketches. Most of the lab\'s creative research starts with a signal and asks what a machine can make of it.',
+      'Real-time work: TouchDesigner patches, camera feeds and shader sketches. Most of the lab\'s creative research starts from an input signal, such as a camera or a microphone, and tests what a system can produce from it.',
     ],
   },
   st_easel: {
     category: 'creative',
     title: 'Generative prints',
-    tag: 'A wall of near-misses',
+    tag: 'Prints that were not selected',
     body: [
-      'Every print here is a member of a population that was scored, ranked and mostly discarded. Aesthetic fitness functions are opinions written in arithmetic, and hanging the results is how we check whose opinion the arithmetic encoded.',
+      'Each print here comes from a population of images that was scored, ranked and mostly discarded. An aesthetic fitness function encodes someone\'s taste as a formula. We hang the results to check whose taste it encoded.',
     ],
   },
   st_p5table: {
@@ -150,8 +177,8 @@ export const CONTENT = {
     title: 'Teaching table',
     tag: 'Sketchbooks and laptops',
     body: [
-      'Workshop material lives here — including the p5.js random-walker sessions we run for Processing Community Day.',
-      'The walker is the best first program in creative coding: four lines of code, and immediately you are arguing about probability distributions.',
+      'Workshop material is kept here, including the p5.js random walker sessions we run for Processing Community Day.',
+      'The random walker is a good first creative coding program. It is four lines long, and changing it leads straight to questions about probability distributions.',
     ],
   },
 
@@ -159,55 +186,55 @@ export const CONTENT = {
   lib_software: {
     category: 'software',
     title: 'Software Engineering',
-    tag: 'A worn technical volume',
+    tag: 'Books on software engineering',
     body: [
-      'The scaffolding. Systems that scale, adapt, and hold up under real load.',
-      'Reliable architecture is the precondition for everything else in the building — the models, the robots and the art all run on top of it.',
+      'How to design, test and maintain systems that run for a long time and change often.',
+      'Every other project in the building depends on this. The models, the robots and the art all run on software that has to be maintained.',
     ],
   },
   lib_ai: {
     category: 'ai',
     title: 'Artificial Intelligence',
-    tag: 'A book that hums faintly',
+    tag: 'Books on artificial intelligence',
     body: [
-      'The reasoning. Models that learn, adapt, and occasionally surprise us.',
-      'We care about learning systems that stay legible once they leave the benchmark and meet the world.',
+      'Models that learn from data and adapt to new situations.',
+      'We focus on learning systems whose behaviour can still be explained after they are deployed outside the benchmark they were tested on.',
     ],
   },
   lib_robotics: {
     category: 'robotics',
     title: 'Robotics & Hardware',
-    tag: 'A heavy, oil-stained manual',
+    tag: 'Robotics manuals',
     body: [
-      'The body. Intelligence given weight, motion, and consequence.',
-      'When a system has to move, balance and act, the gap between a clever idea and a working one becomes physical.',
+      'Systems that move, sense and act in the physical world.',
+      'When a system has to balance and handle objects, problems that did not show up in simulation become visible: timing, contact and motor limits.',
     ],
   },
   lib_creative: {
     category: 'creative',
     title: 'Creative Technology',
-    tag: 'A hand-bound sketchbook',
+    tag: 'Sketchbooks',
     body: [
-      'The play. Where the research becomes something you can feel.',
-      'Generative art, computer vision and interaction design — the surface where the lab\'s ideas become experiences rather than papers.',
+      'Generative art, computer vision and interaction design.',
+      'We use these as research methods. A generative system is run as an experiment, and its output is treated as data, not only as an artwork.',
     ],
   },
   lib_theses: {
     category: 'vision',
     title: 'Theses and drafts',
-    tag: 'Bound, spiral-bound, unbound',
+    tag: 'Student theses',
     body: [
-      'Student work, in every state of completion. We supervise theses and projects across all four shelves, and the best ones tend to start from something that annoyed the student personally.',
+      'Student work at every stage, from first drafts to finished theses. We supervise theses and projects in all four research areas. The strongest ones usually start from a problem the student ran into themselves.',
     ],
-    action: { label: 'Ask about a thesis →', href: EMAIL },
+    action: { label: 'Ask about a thesis', href: EMAIL },
   },
   lib_globe: {
     category: 'vision',
     title: 'How the lab works',
-    tag: 'A well-travelled globe',
+    tag: 'A globe',
     body: [
-      'Small mixed teams — an engineer, a researcher, and often an artist on the same problem.',
-      'Ideas move from a whiteboard to something running quickly, because we would rather learn from a rough prototype than a polished proposal.',
+      'We work in small mixed teams, usually an engineer, a researcher and often an artist on the same problem.',
+      'We build a rough working prototype early, because testing a prototype tells us more than writing a detailed proposal.',
     ],
   },
 
@@ -215,128 +242,133 @@ export const CONTENT = {
   lb_board: {
     category: 'contact',
     title: 'The lab is open',
-    tag: 'A pinned notice board',
+    tag: 'A notice board',
     body: [
-      'We take on students looking for a thesis or a project, researchers working on shared questions, and collaborators from industry and the arts.',
-      'If our work speaks to yours, we would be glad to hear from you.',
+      'We take on students looking for a thesis or a project, researchers working on related questions, and collaborators from industry and the arts.',
+      'If your work is related to ours, please get in touch.',
     ],
-    action: { label: 'Get in touch →', href: EMAIL },
+    action: { label: 'Get in touch', href: EMAIL },
   },
   lb_gramophone: {
     category: 'creative',
     title: 'Signal and sound',
-    tag: 'An old brass horn',
+    tag: 'A gramophone',
     body: [
-      'The oldest signal-processing device in the building, and still the most legible: a groove, a needle, a cone, and no software anywhere in the chain.',
+      'The oldest signal-processing device in the building. A groove, a needle and a horn reproduce the sound with no software at all, and you can see every step of how it works.',
     ],
   },
 
   // ------------------------------------------------------- partners room ----
-  // Five panels, not nine. The room is a pitch: it should read as confident and
-  // specific, lead with what a partner gains, and never spend a paragraph on
-  // what we refuse. Independence is stated once, as a reason to trust the
-  // findings, rather than as a list of things not for sale.
   pt_thesis: {
     category: 'contact', title: 'What we do', tag: 'The work',
-    subtitle: 'Intelligence that holds up outside the benchmark',
+    subtitle: 'Testing intelligent systems where they are used',
     body: [
-      'Analogue Intelligence builds and tests intelligent systems in the place they actually have to work: a physical room, with latency in it, and contact, and light that is never quite what the model assumed.',
-      'We do this by refusing the usual separation of software, models, hardware and design into different teams. The failures worth understanding happen at the seams between them, and they are only visible to a group that works across all four.',
-      'The timing is favourable. Raw capability is no longer the limiting factor in this field \u2014 deployment and honest evaluation are, and the cost of running real physical experiments has fallen far enough that a focused group can answer questions that used to need an industrial lab.',
+      'We build and test intelligent systems in physical rooms, with real latency, physical contact and lighting that differs from what the model was trained on.',
+      'Software, models, hardware and design are handled by the same group. Many failures happen where these parts connect, and a team that only works on one part does not see them.',
+      'This is a good time for this work. Model capability is no longer the main limit in the field. Deployment and careful evaluation are. Physical experiments have also become cheap enough that a small group can run studies that used to need an industrial lab.',
     ],
   },
   pt_evidence: {
     category: 'contact', title: 'Track record', tag: 'Evidence',
-    subtitle: 'Delivered work, and the building it was made in',
+    subtitle: 'What the group has delivered',
     body: [
-      'Three projects stand on plinths in the Hall of Fame, and the hardware they ran on is in the room next door: a tri-mode UAV navigation framework prepared for ICRA, a geometric pass-ranking system evaluated on international match data, and a generative design system submitted to the evolutionary computation community.',
-      'Alongside them: supervised theses, taught courses, and a public workshop programme now in its twenty-fifth year. The group delivers on schedule, which is the least glamorous and most relevant thing a partner can know about it.',
-      'We sit within the Vrije Universiteit Amsterdam, Faculty of Science \u2014 so partnerships come with research infrastructure, ethics review, an excellent supply of students, and an institution that will still be here in ten years.',
+      'Four projects are on display in the Hall of Fame, and the hardware they ran on is in the Research Lab: a drone navigation framework prepared for ICRA, a pass-ranking system evaluated on international match data, a generative art system submitted to an evolutionary computation venue, and a granular synthesis system for found sound.',
+      'The group also supervises theses, teaches courses and runs a public workshop programme that is now in its twenty-fifth year. Our projects are delivered on schedule.',
+      'We are part of the Faculty of Science at the Vrije Universiteit Amsterdam. Partners get access to the university\'s research infrastructure, ethics review and students.',
     ],
-    action: { label: 'See the projects \u2192', href: '#hall' },
+    action: { label: 'See the projects', href: '#hall' },
   },
   pt_people: {
     category: 'people', title: 'Who you work with', tag: 'The group',
-    subtitle: 'Senior people, directly',
+    subtitle: 'You talk to the people doing the work',
     body: [
-      'This is a small group inside a large university, and that is the offer. The person who answers your first email is the person who will run the work \u2014 no account management, no queue between you and someone who understands the problem.',
-      'It also means we take on a limited number of partnerships and give each of them real attention. We would rather say that at the start than have you discover it halfway through.',
-      'Walk around and talk to whoever is on the floor. They will describe what they are working on far better than any page of biographies.',
+      'We are a small group inside a large university. The person who answers your first email is the person who will run the work. There is no account manager in between.',
+      'Because the group is small, we take on a limited number of partnerships and give each one proper attention.',
+      'The people in the building can tell you what they are working on. Click on anyone you meet.',
     ],
   },
   pt_directions: {
-    category: 'contact', title: 'What support unlocks', tag: 'Roadmap',
-    subtitle: 'Three directions, ready to run',
+    category: 'contact', title: 'What support would fund', tag: 'Roadmap',
+    subtitle: 'Three directions that are ready to start',
     body: [
-      'Predictive control for dynamic environments \u2014 navigation that acts on where a scene is heading rather than where it is. Proven in simulation and ready for sustained hardware trials.',
-      'Evaluation methodology \u2014 separating genuine modelling improvements from changes in how a test set was drawn. The groundwork is done; it needs funded researchers to carry it.',
-      'Creative computing as a research instrument \u2014 treating generative systems as experiments that produce evidence, not just outputs. Results in hand, ready to be written up and published.',
-      'Each of these is a defined piece of work with a clear next step, so support translates into something specific and visible rather than into general capacity.',
+      'Predictive control for changing environments: navigation that acts on where obstacles will be, not only where they are now. It works in simulation and is ready for longer hardware trials.',
+      'Evaluation methods that separate real improvements in a model from changes in how the test set was sampled. The groundwork is done, and it needs funded researchers to continue.',
+      'Creative computing as a research method: running generative systems as experiments that produce measurable results. The results exist and need to be written up and published.',
+      'Each direction has a defined next step, so funding goes to a specific piece of work.',
     ],
   },
   pt_partnership: {
     category: 'contact', title: 'Ways to work together', tag: 'Partnership',
-    subtitle: 'Five routes in, one conversation',
+    subtitle: 'Five ways to start',
     body: [
-      'Bring us a problem from your own work that deserves proper investigation. Fund one of the directions above. Share a student through co-supervision or a placement. Commission an independent evaluation of a system you already have. Or simply visit and see what is here.',
-      'Every route follows the same shape: a conversation, then a scoped pilot small enough that either side can step away, then a longer programme if the pilot earns one. Partners get early sight of results, named acknowledgement, and a genuine voice in which questions get asked.',
-      'One principle underpins all of it: we publish what we find, including the results where our own methods come off worse. That independence is precisely what makes our findings worth acting on \u2014 and it is why an evaluation from this group carries weight elsewhere.',
+      'You can bring us a problem from your own work. You can fund one of the directions above. You can co-supervise a student or offer a placement. You can commission an independent evaluation of a system you already have. Or you can visit.',
+      'Each of these starts the same way: a conversation, then a small pilot that either side can stop, then a longer project if the pilot works. Partners see results early, are acknowledged by name, and help decide which questions we study.',
+      'We publish what we find, including results where our own methods do worse. An independent evaluation is only useful if negative results are reported too.',
     ],
+  },
+  pt_sponsors: {
+    category: 'contact', title: 'Our sponsors', tag: 'Sponsor wall',
+    subtitle: 'Who funds and equips the lab',
+    body: [
+      sponsorLines(),
+      'Sponsorship pays for three things: student projects, the hardware they run on, and the open lectures, which are free to attend.',
+      'The empty tiles are open to new sponsors. A sponsor gets a tile on this wall and on the website, is acknowledged in the work it supports, and is welcome to visit.',
+    ],
+    action: { label: SPONSOR_PITCH.cta, href: `${EMAIL}?subject=Sponsoring%20the%20Analogue%20Intelligence%20Lab` },
   },
   pt_contact: {
-    category: 'contact', title: 'Start a conversation', tag: 'Get in touch',
-    subtitle: 'One email, no forms',
+    category: 'contact', title: 'Contact us', tag: 'Get in touch',
+    subtitle: 'Send one email',
     body: [
-      'Tell us who you are and what interests you, in as few sentences as you like. We will reply with an honest view of whether there is something here for you and what a sensible first step would be.',
-      'If you are still deciding, come and visit instead. An afternoon in the building tends to settle the question faster than any amount of correspondence.',
+      'Tell us who you are and what you are interested in. A few sentences is enough. We will tell you honestly whether there is something here for you and what a sensible first step would be.',
+      'If you are not sure yet, you are welcome to visit the lab first.',
     ],
-    action: { label: 'hello@analogue-intelligence.org \u2192', href: EMAIL },
+    action: { label: EMAIL.replace('mailto:', ''), href: EMAIL },
   },
-
 
   // ---------------------------------------------------------- the classroom --
   cl_open: {
     category: 'people', title: 'The open lecture series', tag: 'AI literacy',
-    subtitle: 'One talk every month or two, for anyone at all',
+    subtitle: 'A free talk every three to four weeks, open to anyone',
     body: [
-      'Almost everybody now uses systems they have never been told anything about \u2014 and that includes students of the subject. A full course is the obvious answer and the wrong one: too formal to attend, and it reaches exactly the people who were already going to learn.',
-      'So instead we organize a talk, every month or once every three weeks, on one thing. No registration, no prerequisites, no assessment. The first is about what a language model is actually doing when it writes \u2014 tokenisation, prediction, temperature, attention, alignment \u2014 in an hour, without equations on the way in.',
-      'The intention is to run it outside the university as well as inside: for people who are not students, for children, for older people who have been handed these tools with no explanation at all.',
+      'Most people now use AI systems that nobody has explained to them, including many students of the subject. A full course would be too formal for most people to attend, and it would mainly reach people who were going to learn about it anyway.',
+      'Instead we give one talk on one topic every three to four weeks. There is no registration, no prerequisite and no assessment. The first talk explains what a language model does when it writes: tokenisation, prediction, temperature, attention and alignment, in one hour and without starting from equations.',
+      'We also want to give these talks outside the university, for people who are not students, for children, and for older people who use these tools without having had them explained.',
     ],
-    action: { label: 'Ask to be told when \u2192', href: EMAIL },
+    action: { label: 'Ask to be told when', href: EMAIL },
   },
   cl_topics: {
     category: 'ai', title: 'What is on the board', tag: 'This month',
-    subtitle: 'Tokenisation, prediction, and the temperature dial',
+    subtitle: 'Tokenisation, prediction and temperature',
     body: [
-      'A sentence cut into tokens, four candidates for the next one with their probabilities, and an arrow pointing at the dial that flattens the distribution. That is most of what a language model does when it writes, and it fits on a whiteboard.',
-      'The format is deliberately this: one mechanism per session, drawn, with enough time for the room to argue about it. Everybody leaves able to say what it is doing.',
+      'A sentence split into tokens, four candidates for the next token with their probabilities, and an arrow showing how temperature makes the distribution flatter. That covers most of what a language model does when it writes.',
+      'Each session covers one mechanism, drawn on the board, with time for questions. The goal is that everyone can explain the mechanism afterwards.',
     ],
   },
   cl_attend: {
-    category: 'contact', title: 'Coming to one', tag: 'Practical',
-    subtitle: 'Turn up',
+    category: 'contact', title: 'Attending a lecture', tag: 'Practical',
+    subtitle: 'Just come',
     body: [
-      'Sessions are announced on the board here and by email to anyone who has asked to be told. There is no list to join and nothing to pay.',
-      'Planned next: reinforcement learning \u2014 how a system learns from consequences rather than examples. Version control, and why it is the first thing anyone should learn. What continuous integration is actually for. And what happens to a model after it is trained, which is where most of the real work turns out to be.',
-      'If you would like one of these run somewhere else \u2014 a school, a library, a community centre \u2014 that is exactly the point of it, so please ask.',
+      'Sessions are announced on this board and by email to anyone who has asked to be told. There is no list to join and nothing to pay.',
+      'Planned topics: reinforcement learning, meaning how a system learns from the results of its actions rather than from examples. Version control and why it should be learned first. What continuous integration is for. And what happens to a model after training, which is where most of the practical work is.',
+      'If you would like a lecture at a school, a library or a community centre, please ask. That is what the series is for.',
     ],
-    action: { label: 'Get in touch \u2192', href: EMAIL },
+    action: { label: 'Get in touch', href: EMAIL },
   },
   cl_python: {
     category: 'software', title: 'Introduction to Python', tag: 'Taught course',
-    subtitle: 'The first programming most of our students do',
+    subtitle: 'First-year programming',
     body: [
-      'A first course in programming, taught in Python: the ordinary business of variables, control flow, data structures and functions, object oriented programming, and the much less ordinary business of learning to read an error message without panicking.',
-      'It is a normal university course with enrolment, deadlines and marks \u2014 the formal half of what happens in this room. Most of the people who end up with a project in the Hall of Fame started here.',
+      'A first programming course, taught in Python. It covers variables, control flow, data structures, functions and object oriented programming, and it teaches students to read an error message calmly.',
+      'It is a regular university course with enrolment, deadlines and grades. Many of the students with a project in the Hall of Fame took it first.',
     ],
   },
   cl_applied: {
     category: 'software', title: 'Applied Programming', tag: 'Taught course',
-    subtitle: 'Where the first course stops being enough',
+    subtitle: 'The second programming course',
     body: [
-      'What to do once you can write code and the problem is bigger than one file: structuring a project, testing it, versioning it, and handing it to someone who was not there when you wrote it.',
-      'This is the point at which programming becomes engineering, and the point at which most self-taught programmers discover what they skipped.',
+      'What to do once you can write code and a project no longer fits in one file: structuring it, testing it, putting it under version control, and handing it over to someone who did not write it.',
+      'This is where programming becomes software engineering, and where many self-taught programmers learn the parts they skipped.',
     ],
   },
 
@@ -344,12 +376,12 @@ export const CONTENT = {
     category: 'vision', title: 'Analogue Intelligence Lab', tag: 'Welcome',
     subtitle: 'You have arrived',
     body: [
-      'Hello, and well done for walking all the way up the path.',
-      'This is the Analogue Intelligence lab. Inside there is a hall of the things we have built, a workshop where robotics and studio practice share a floor, a classroom anyone may sit in, a room for people who want to support the work, and a library upstairs.',
-      'Nothing in here is behind glass. Walk up to anything that catches your eye and read it exactly the way you just read this sign \u2014 that is the whole interface, and you have now learnt all of it.',
+      'Welcome to the Analogue Intelligence Lab.',
+      'Inside there is a hall with the projects we have built, a lab where robotics and the studio share one floor, a classroom that anyone can attend, a room about partnerships and sponsors, and a library upstairs.',
+      'You can read anything that is highlighted when you walk up to it, the same way you just read this sign.',
     ],
   },
 };
 
 export const TITLE = 'Analogue Intelligence Lab';
-export const SUBTITLE = 'Software, AI, and Creativity';
+export const SUBTITLE = 'Software, AI and creative technology';

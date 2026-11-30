@@ -117,7 +117,7 @@ export class NpcManager {
   add(npc) {
     const el = document.createElement('button');
     el.className = 'obj-label npc-label';
-    el.style.setProperty('--accent', npc.spec.accent ?? '#c9a24a');
+    el.style.setProperty('--accent', npc.spec.accent ?? '#b9e3b0');
     el.innerHTML =
       `<span class="obj-cat">${npc.spec.role ?? 'Team'}</span>` +
       `<span class="obj-tag">${npc.name}</span>` +

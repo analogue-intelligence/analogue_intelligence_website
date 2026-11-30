@@ -45,7 +45,7 @@ export class Dialogue {
   /** Start a conversation. `speaker` is a CURATOR/MEMBERS entry. */
   start(speaker) {
     this.speaker = speaker;
-    this.el.style.setProperty('--accent', speaker.accent ?? '#c9a24a');
+    this.el.style.setProperty('--accent', speaker.accent ?? '#b9e3b0');
     this.nameEl.textContent = speaker.name;
     this.roleEl.textContent = speaker.role ?? '';
     this.el.classList.add('on');

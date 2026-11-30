@@ -29,14 +29,14 @@ export function buildRobotics(ctx, centreX = -27) {
   // ------------------------------------------------------------ robot arm --
   const arm = buildArm(ctx);
   ctx.add(arm.group, CX, 0.9, 0.5);
-  const table = cyl(1.5, 1.7, 0.9, M.metal('#565b61', 0.6), 18);
+  const table = cyl(1.5, 1.7, 0.9, M.metal('#555463', 0.6), 18);
   ctx.add(table, CX, 0.45, 0.5);
   ctx.collide(CX, 0.5, 3.2, 3.2, 0);
   ctx.interact('rb_arm', arm.group, ctx.anchor(CX, 3.6, 0.5));
 
   // a tray of parts for it to reach toward
   for (let i = 0; i < 4; i++) {
-    const part = box(0.24, 0.16, 0.24, M.metal('#b08d46', 0.4));
+    const part = box(0.24, 0.16, 0.24, M.metal('#7149ad', 0.4));
     ctx.add(part, CX + 0.9 + (i % 2) * 0.34, 0.99, 0.5 + Math.floor(i / 2) * 0.34);
   }
 
@@ -46,7 +46,7 @@ export function buildRobotics(ctx, centreX = -27) {
   ctx.collide(CX + 6.5, 7, 1.6, 1.1, 0);
   ctx.interact('rb_quadruped', dog, ctx.anchor(CX + 6.5, 1.8, 7));
   // charging pad
-  ctx.add(decal(2.4, 1.8, paint('#3a4048'), FLOOR.marking), CX + 6.5, FLOOR.marking, 7);
+  ctx.add(decal(2.4, 1.8, paint('#3d3c46'), FLOOR.marking), CX + 6.5, FLOOR.marking, 7);
 
   // ----------------------------------------------------------- flight cage --
   const cage = buildFlightCage(ctx);
@@ -62,15 +62,15 @@ export function buildRobotics(ctx, centreX = -27) {
   ctx.add(pegboard(5.4, 2.6), CX + 6.6, 3.6, -10.9);
 
   ctx.add(monitor(1.5, 0.95, ['episode 4128', 'return  +182.4', 'freeze   0.7%'],
-    { plot: true, accent: '#7fd7c4' }), CX + 5.4, 1.72, -9.9, 0.2);
+    { plot: true, accent: '#a4dfa0' }), CX + 5.4, 1.72, -9.9, 0.2);
   ctx.add(monitor(1.2, 0.78, ['mode: FULL_PRED', 'rollout  h=12'],
-    { accent: '#e0a13c' }), CX + 7.6, 1.62, -9.9, -0.25);
-  ctx.lamp(0x9fd8e8, CX + 6.5, 2.4, -9.4, { intensity: 6, distance: 7, size: 2.2, opacity: 0.28 });
+    { accent: '#f2cd2c' }), CX + 7.6, 1.62, -9.9, -0.25);
+  ctx.lamp(0x9fe1e8, CX + 6.5, 2.4, -9.4, { intensity: 6, distance: 7, size: 2.2, opacity: 0.28 });
 
   // oscilloscope, soldering iron, coffee that has gone cold
-  const scope = box(0.8, 0.6, 0.5, M.metal('#3f454b', 0.5));
+  const scope = box(0.8, 0.6, 0.5, M.metal('#403f4b', 0.5));
   ctx.add(scope, CX + 3.5, 1.42, -9.6);
-  const scopeFace = box(0.6, 0.42, 0.03, screenMaterial([], { plot: true, accent: '#8ae06a', bg: '#0a1208' }));
+  const scopeFace = box(0.6, 0.42, 0.03, screenMaterial([], { plot: true, accent: '#9bdc97', bg: '#162e15' }));
   ctx.add(scopeFace, CX + 3.5, 1.44, -9.33);
 
   // ------------------------------------------------------------- storage ---
@@ -82,21 +82,21 @@ export function buildRobotics(ctx, centreX = -27) {
     ctx.add(shelfUnit(2.4, 2.4), CX - 6.6 + i * 2.7, 0, -10.6, 0);
     ctx.collide(CX - 6.6 + i * 2.7, -10.6, 2.4, 0.9, 0);
     for (let k = 0; k < 3; k++) {
-      const bin = box(0.7, 0.4, 0.6, paint(['#4f6472', '#7a5638', '#5e6b3e'][k % 3]));
+      const bin = box(0.7, 0.4, 0.6, paint(['#304591', '#533a78', '#4e8849'][k % 3]));
       ctx.add(bin, CX - 7.2 + i * 2.7 + k * 0.5, 0.5 + k, -10.6, 0);
     }
   }
-  ctx.add(crate(1.2), CX + 8.4, 0, 3.5, 0.3);
+  ctx.add(crate(1.2), CX + 8.4, 0, 3.5, 0);
   ctx.collide(CX + 8.4, 3.5, 1.2, 1.2, 0);
-  ctx.add(crate(0.9), CX + 8.6, 0, 5.1, -0.4);
+  ctx.add(crate(0.9), CX + 8.6, 0, 5.1, 0);
 
   // a battery charging rack, blinking
   const rack = new THREE.Group();
-  rack.add(box(2.2, 1.4, 0.6, M.metal('#4a5058', 0.55)));
+  rack.add(box(2.2, 1.4, 0.6, M.metal('#4c4b57', 0.55)));
   const leds = [];
   for (let i = 0; i < 8; i++) {
     const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6),
-      paint('#7fd7c4', { emissive: '#7fd7c4', emissiveIntensity: 2 }));
+      paint('#a4dfa0', { emissive: '#a4dfa0', emissiveIntensity: 2 }));
     led.position.set(-0.9 + (i % 4) * 0.6, 0.3 - Math.floor(i / 4) * 0.55, 0.32);
     rack.add(led); leds.push(led);
   }
@@ -121,11 +121,11 @@ export function buildRobotics(ctx, centreX = -27) {
   for (const z of [-7, 0, 7]) {
     for (const x of [CX - 5, CX + 5]) {
       const tube = box(3.6, 0.16, 0.4,
-        paint('#dff2f6', { emissive: '#cfeaf4', emissiveIntensity: 1.5 }));
+        paint('#dff4f6', { emissive: '#cff0f4', emissiveIntensity: 1.5 }));
       ctx.add(tube, x, 6.4, z);
-      ctx.add(box(3.8, 0.12, 0.6, M.metal('#5a6068', 0.6)), x, 6.56, z);
+      ctx.add(box(3.8, 0.12, 0.6, M.metal('#5b5969', 0.6)), x, 6.56, z);
     }
-    ctx.lamp(0xbfe2f0, CX, 6.0, z, { intensity: 22, distance: 22, size: 5.6, opacity: 0.24 });
+    ctx.lamp(0xbfebf0, CX, 6.0, z, { intensity: 22, distance: 22, size: 5.6, opacity: 0.24 });
   }
 }
 
@@ -133,9 +133,9 @@ export function buildRobotics(ctx, centreX = -27) {
 /** A six-axis arm that idles through a slow pick-and-place cycle. */
 function buildArm(ctx) {
   const group = new THREE.Group();
-  const shell = M.metal('#e0dcd2', 0.42);
-  const joint = paint('#2f3439', { roughness: 0.55 });
-  const accent = paint('#c97a3a', { roughness: 0.6 });
+  const shell = M.metal('#e3e2de', 0.42);
+  const joint = paint('#313038', { roughness: 0.55 });
+  const accent = paint('#f2cd2c', { roughness: 0.6 });
 
   const base = cyl(0.55, 0.7, 0.34, shell, 16); group.add(base);
   const yaw = new THREE.Group(); yaw.position.y = 0.34; group.add(yaw);
@@ -175,15 +175,15 @@ function buildArm(ctx) {
 /** A quadruped, resting on its charging pad, breathing. */
 function buildQuadruped(ctx) {
   const g = new THREE.Group();
-  const shell = M.metal('#3f454b', 0.45);
-  const trim = paint('#c9a24a', { roughness: 0.6 });
+  const shell = M.metal('#403f4b', 0.45);
+  const trim = paint('#f2cd2c', { roughness: 0.6 });
 
   const body = box(1.5, 0.44, 0.66, shell); body.position.y = 0.72; g.add(body);
   g.add(box(1.1, 0.16, 0.5, trim, { pos: [0, 0.96, 0] }));
   const head = box(0.44, 0.3, 0.42, shell); head.position.set(0.86, 0.78, 0); g.add(head);
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6),
-      paint('#7fd7c4', { emissive: '#7fd7c4', emissiveIntensity: 2.2 }));
+      paint('#a4dfa0', { emissive: '#a4dfa0', emissiveIntensity: 2.2 }));
     eye.position.set(1.06, 0.82, s * 0.13); g.add(eye);
   }
 
@@ -194,7 +194,7 @@ function buildQuadruped(ctx) {
     const thigh = box(0.14, 0.44, 0.14, shell); thigh.position.y = -0.22; hip.add(thigh);
     const knee = new THREE.Group(); knee.position.y = -0.44; hip.add(knee);
     const shin = box(0.11, 0.44, 0.11, shell); shin.position.y = -0.22; knee.add(shin);
-    knee.add(cyl(0.09, 0.09, 0.08, paint('#1e2226'), 8, { pos: [0, -0.46, 0] }));
+    knee.add(cyl(0.09, 0.09, 0.08, paint('#201f25'), 8, { pos: [0, -0.46, 0] }));
     hip.rotation.x = 0.5; knee.rotation.x = -1.0;
     g.add(hip); legs.push({ hip, knee });
   }
@@ -211,7 +211,7 @@ function buildQuadruped(ctx) {
 /** Netted flight cage with a drone doing slow laps inside. */
 function buildFlightCage(ctx) {
   const g = new THREE.Group();
-  const frame = M.metal('#5f666d', 0.55);
+  const frame = M.metal('#5f5e6e', 0.55);
   const S = 3.8, H = 4.4;
 
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -237,22 +237,22 @@ function buildFlightCage(ctx) {
 
   // obstacle course inside — the columns from the evaluation scenarios
   for (const [ox, oz, oh] of [[-1.6, 1.2, 2.4], [1.4, -0.8, 3.0], [0.2, 1.9, 1.8]]) {
-    g.add(box(0.42, oh, 0.42, paint('#8a5638', { roughness: 0.9 }), { pos: [ox, oh / 2, oz] }));
-    g.add(box(0.6, 0.1, 0.6, paint('#c9a24a'), { pos: [ox, oh, oz] }));
+    g.add(box(0.42, oh, 0.42, paint('#593a88', { roughness: 0.9 }), { pos: [ox, oh / 2, oz] }));
+    g.add(box(0.6, 0.1, 0.6, paint('#f2cd2c'), { pos: [ox, oh, oz] }));
   }
 
   // the test drone, flying a lap
   const drone = new THREE.Group();
-  drone.add(box(0.4, 0.1, 0.3, M.metal('#d8d3c6', 0.5)));
+  drone.add(box(0.4, 0.1, 0.3, M.metal('#dad8d3', 0.5)));
   const rotors = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    drone.add(box(0.4, 0.03, 0.05, paint('#2b2f34'), { pos: [sx * 0.2, 0.02, sz * 0.16], rot: [0, -sx * sz * 0.6, 0] }));
-    const r = box(0.42, 0.012, 0.05, paint('#4a5058'));
+    drone.add(box(0.4, 0.03, 0.05, paint('#2c2c33'), { pos: [sx * 0.2, 0.02, sz * 0.16], rot: [0, -sx * sz * 0.6, 0] }));
+    const r = box(0.42, 0.012, 0.05, paint('#4c4b57'));
     r.position.set(sx * 0.34, 0.08, sz * 0.28);
     drone.add(r); rotors.push(r);
   }
   const trail = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6),
-    paint('#e0a13c', { emissive: '#e0a13c', emissiveIntensity: 2.4 }));
+    paint('#f2cd2c', { emissive: '#f2cd2c', emissiveIntensity: 2.4 }));
   trail.position.y = -0.06; drone.add(trail);
   g.add(drone);
 
@@ -265,7 +265,7 @@ function buildFlightCage(ctx) {
     for (const r of rotors) r.rotation.y += dt * 26;
   });
 
-  const sign = plaque('FLIGHT CAGE · ZEPHYR', 2.6, 0.5, { bg: '#1c2026' });
+  const sign = plaque('FLIGHT CAGE · ZEPHYR', 2.6, 0.5, { bg: '#101831' });
   sign.position.set(0, H + 0.5, S);
   g.add(sign);
   return g;
@@ -306,34 +306,34 @@ function netTexture() {
 function whiteboardTexture() {
   const c = document.createElement('canvas'); c.width = 900; c.height = 470;
   const g = c.getContext('2d');
-  g.fillStyle = '#e8e6de'; g.fillRect(0, 0, 900, 470);
-  g.strokeStyle = '#b9b5aa'; g.lineWidth = 8; g.strokeRect(6, 6, 888, 458);
+  g.fillStyle = '#ecece9'; g.fillRect(0, 0, 900, 470);
+  g.strokeStyle = '#acabb8'; g.lineWidth = 8; g.strokeRect(6, 6, 888, 458);
 
-  g.fillStyle = '#2b3a44'; g.font = '700 40px "Space Mono", monospace';
+  g.fillStyle = '#1c2853'; g.font = '700 40px "Sometype Mono", monospace';
   g.fillText('FAILURE TAXONOMY', 40, 66);
 
   const rows = [
-    ['freeze', 'local minimum, both fields cancel', '#a8452f'],
-    ['grazing', 'clearance < r_safe, no contact', '#c9822f'],
-    ['thrash', 'mode oscillation at the boundary', '#6b4a78'],
-    ['overshoot', 'escape policy exits too hot', '#3e6b62'],
+    ['freeze', 'local minimum, both fields cancel', '#2f49a8'],
+    ['grazing', 'clearance < r_safe, no contact', '#f2cd2c'],
+    ['thrash', 'mode oscillation at the boundary', '#5c3a88'],
+    ['overshoot', 'escape policy exits too hot', '#4e8849'],
   ];
-  g.font = '400 27px "Space Mono", monospace';
+  g.font = '400 27px "Sometype Mono", monospace';
   rows.forEach(([k, v, col], i) => {
     const y = 130 + i * 58;
     g.fillStyle = col; g.fillRect(40, y - 22, 14, 28);
-    g.fillStyle = '#2b3a44'; g.fillText(k, 70, y);
-    g.fillStyle = '#5a6670'; g.fillText(v, 250, y);
+    g.fillStyle = '#1c2853'; g.fillText(k, 70, y);
+    g.fillStyle = '#5e5d6d'; g.fillText(v, 250, y);
   });
 
   // a scribbled plot in the corner
-  g.strokeStyle = '#3e6b62'; g.lineWidth = 3; g.beginPath();
+  g.strokeStyle = '#4e8849'; g.lineWidth = 3; g.beginPath();
   for (let x = 0; x <= 200; x += 6) {
     const y = 400 - Math.log(1 + x * 0.5) * 42;
     x === 0 ? g.moveTo(660 + x, y) : g.lineTo(660 + x, y);
   }
   g.stroke();
-  g.strokeStyle = '#9aa0a6'; g.lineWidth = 2;
+  g.strokeStyle = '#9a98a8'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(660, 250); g.lineTo(660, 410); g.lineTo(880, 410); g.stroke();
 
   const t = new THREE.CanvasTexture(c);

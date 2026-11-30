@@ -13,13 +13,13 @@ export class Hud {
       <div class="hud-brand">
         <div class="hud-title">${TITLE}</div>
         <div class="hud-sub">${SUBTITLE}</div>
-        <a class="hud-page" href="?mode=page">Read the plain page &rarr;</a>
+        <a class="hud-page" href="?mode=page">Read the plain page</a>
       </div>
       <div class="hud-room"><span class="hud-room-name"></span></div>
       <div class="hud-controls">
-        <span><b>W</b> / <b>↑</b> forward · <b>S</b> / <b>↓</b> back</span>
-        <span><b>A D</b> / <b>← →</b> step sideways · <b>Shift</b> hurry</span>
-        <span><b>drag</b> to turn and walk · <b>wheel</b> zoom</span>
+        <span><b>W A S D</b> move · <b>Shift</b> run</span>
+        <span><b>drag</b> look around · <b>← →</b> turn</span>
+        <span><b>wheel</b> zoom</span>
         <span><b>E</b> read · talk</span>
         <span><b>C</b> change your character</span>
         <span><b>M</b> map</span>
@@ -54,7 +54,7 @@ export class Hud {
     if (name === this._room) return;
     this._room = name;
     this.roomEl.textContent = name ?? '';
-    this.roomEl.style.setProperty('--accent', accent ?? '#c9a24a');
+    this.roomEl.style.setProperty('--accent', accent ?? '#b9e3b0');
     this.roomEl.classList.remove('swap'); void this.roomEl.offsetWidth;
     this.roomEl.classList.add('swap');
   }
@@ -65,7 +65,7 @@ export class Hud {
     this._prompt = text;
     if (!text) { this.promptEl.classList.remove('on'); return; }
     this.promptEl.innerHTML = `<b>E</b> ${text}`;
-    this.promptEl.style.setProperty('--accent', accent ?? '#c9a24a');
+    this.promptEl.style.setProperty('--accent', accent ?? '#b9e3b0');
     this.promptEl.classList.add('on');
   }
 

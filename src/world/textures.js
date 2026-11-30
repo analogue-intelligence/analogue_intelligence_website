@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 
 // -----------------------------------------------------------------------------
-// textures.js — loads the baked painterly maps in assets/textures.
+// textures.js — loads the baked pixel tiles in assets/textures.
 //
-// These are real files now, not canvas drawings: see tools/bake_textures.py for
-// how they're made. Colour maps are tagged sRGB, normal maps stay linear, and
+// These are real files, not canvas drawings: see tools/bake_pixel_textures.py
+// for how they're made. They are tiny and sampled without smoothing, so one
+// texel is one visible block. Colour maps are tagged sRGB, normal maps stay linear, and
 // every texture is cached per (name, repeat) so the whole building shares a
 // handful of GPU uploads.
 // -----------------------------------------------------------------------------
@@ -106,6 +107,7 @@ export function tex(name, opts = {}) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(ru, rv);
   t.anisotropy = maxAniso;
+  t.magFilter = THREE.NearestFilter;            // hard-edged texels, the pixel-art way
   t.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   if (opts.rotation) { t.center.set(0.5, 0.5); t.rotation = opts.rotation; }
   cache.set(key, t);
@@ -120,6 +122,5 @@ export function texPair(name, repeat, rotation) {
   };
 }
 
-const HAS_NORMAL = new Set([
-  'wood_floor', 'wood_dark', 'plaster', 'concrete', 'tile', 'stone', 'metal', 'canvas',
-]);
+// The pixel set has no normal maps: flat tiles want flat shading.
+const HAS_NORMAL = new Set();

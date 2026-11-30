@@ -24,14 +24,17 @@ function brushworkMap() {
 // colour, coat, trousers, accessory, build and height — and the same function
 // makes the player, the Curator and the three team members.
 //
-// Returns { group, parts, animate } where animate(t, moving) drives a walk
-// cycle and an idle bob.
+// Returns { group, parts, animate } where animate(t, moving, pace) drives a
+// walk cycle, an idle breath and a blink.
 // -----------------------------------------------------------------------------
 
 // The single number the whole figure is built around, and the factor that
 // carries the hair and the accessories along with it.
 const HEAD_R = 0.78;
 const HS = HEAD_R / 0.63;
+// Half-extent of the painted face patch, in radians round the skull.
+const FACE_HALF_W = 0.84;
+const FACE_HALF_H = 0.66;
 
 export function buildFigure(opts = {}) {
   const a = { ...DEFAULT_APPEARANCE, ...opts };
@@ -40,8 +43,6 @@ export function buildFigure(opts = {}) {
   const coat = a.coat;
   const trim = shade(coat, -0.22);
 
-  // Figures get the same brushwork as everything else — a chibi with a flat
-  // vinyl finish in a painted room is the thing that breaks the illusion.
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({
     map: o.bare ? null : brushworkMap(),
     normalMap: null,
@@ -94,6 +95,16 @@ export function buildFigure(opts = {}) {
   const placket = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.86, 0.06), trimMat);
   placket.position.set(0, 1.26, 0.5 * b.body);
 
+  // Two buttons down the front. Tiny, but they are what turns a coloured
+  // cylinder into a coat.
+  const buttonMat = M(shade(coat, 0.45), { roughness: 0.5 });
+  const buttons = [1.46, 1.14].map((y) => {
+    const bt = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), buttonMat);
+    bt.position.set(0, y, (y > 1.3 ? 0.515 : 0.565) * b.body);
+    bt.scale.z = 0.5;
+    return bt;
+  });
+
   // ---------------------------------------------------------------- arms ---
   const armGeo = new THREE.CylinderGeometry(0.155 * b.shoulder, 0.185 * b.shoulder, 0.66, 8);
   // The tilt was inverted: a positive Z rotation swings the *top* of the arm
@@ -123,17 +134,23 @@ export function buildFigure(opts = {}) {
   const head = new THREE.Group(); head.position.y = 2.26;
   const skull = new THREE.Mesh(new THREE.SphereGeometry(HEAD_R, 20, 16), skinMat);
   skull.scale.set(1, 0.96, 0.93);
-  // The face plane sat at 0.585·HS while the skull's front surface is at
-  // HEAD_R·0.93 — a difference of about a millimetre, so the two z-fought and
-  // the eyes flickered and broke up. Sit it clearly proud of the skull and let
-  // polygon offset keep it there at every angle.
+  // The face is painted on a curved patch that hugs the front of the skull,
+  // not on a flat card standing in front of it. A card only lines up with the
+  // head when you look at it square-on; from the three-quarter view the game
+  // camera actually uses, the features slid off the side of the face. The
+  // patch is the skull's own surface, a hair larger, so the eyes stay where
+  // eyes go from every angle.
+  const faceOpen = faceTexture(a, false);
+  const faceShut = faceTexture(a, true);
+  const faceMat = new THREE.MeshBasicMaterial({
+    map: faceOpen, transparent: true, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  });
   const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.0 * HS, 1.0 * HS),
-    new THREE.MeshBasicMaterial({
-      map: faceTexture(a), transparent: true, depthWrite: false,
-      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-    }));
-  face.position.set(0, 0.05 * HS, HEAD_R * 0.93 + 0.035);
+    new THREE.SphereGeometry(HEAD_R * 1.012, 20, 14,
+      Math.PI / 2 - FACE_HALF_W, FACE_HALF_W * 2, Math.PI / 2 - FACE_HALF_H, FACE_HALF_H * 2),
+    faceMat);
+  face.scale.copy(skull.scale);
   face.renderOrder = 3;
   const ear = (s) => {
     const e = new THREE.Mesh(new THREE.SphereGeometry(0.13 * HS, 8, 6), skinMat);
@@ -151,7 +168,7 @@ export function buildFigure(opts = {}) {
   addAccessory(headArt, group, a, M, skinMat, b);
 
   group.add(legL, legR, shoeL, shoeR, hem, body, bodyCap, shoulders, collar, placket,
-    armL, armR, handL, handR, head);
+    ...buttons, armL, armR, handL, handR, head);
   // Only the bulk of the body casts. Eighteen tiny shadow casters per person,
   // times five people, is a real cost for shadows of an ear.
   for (const o of [body, hem, head, legL, legR, armL, armR]) {
@@ -161,196 +178,232 @@ export function buildFigure(opts = {}) {
   group.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
   group.scale.setScalar(a.height ?? 1);
 
+  const blinkEvery = 3.1 + Math.random() * 2.2;
+  const blinkPhase = Math.random() * 5;
+  const doubleBlink = Math.random() < 0.35;
+
   const baseHeadY = head.position.y;
   const baseBodyY = body.position.y;
 
   return {
     group,
     appearance: a,
-    parts: { head, body, bodyCap, shoulders, armL, armR, legL, legR, shoeL, shoeR },
-    animate(t, moving) {
-      const amp = moving ? 0.55 : 0;
-      const s = Math.sin(t * 9);
+    parts: { head, body, bodyCap, shoulders, armL, armR, legL, legR, shoeL, shoeR, handL, handR },
+    /**
+     * t: seconds. moving: whether to run the walk cycle. pace: speed as a
+     * fraction of walking pace (1 = walk, ~1.7 = run), which quickens the
+     * step and deepens the bounce.
+     */
+    animate(t, moving, pace = 1) {
+      const run = Math.min(Math.max(pace, 0.6), 1.8);
+      const amp = moving ? 0.5 + 0.12 * run : 0;
+      const beat = t * (7.2 + 2.6 * run);
+      const s = Math.sin(beat);
       legL.rotation.x = s * amp; legR.rotation.x = -s * amp;
-      shoeL.position.z = 0.07 + s * amp * 0.2; shoeR.position.z = 0.07 - s * amp * 0.2;
-      armL.rotation.x = -s * amp * 0.85; armR.rotation.x = s * amp * 0.85;
-      const bob = moving ? Math.abs(Math.sin(t * 9)) * 0.05 : Math.sin(t * 1.5) * 0.022;
+      shoeL.position.z = 0.07 + s * amp * 0.22; shoeR.position.z = 0.07 - s * amp * 0.22;
+      shoeL.position.y = 0.14 + Math.max(0, -s) * amp * 0.1;
+      shoeR.position.y = 0.14 + Math.max(0, s) * amp * 0.1;
+      armL.rotation.x = -s * amp * 0.9; armR.rotation.x = s * amp * 0.9;
+      handL.position.z = 0.02 + s * amp * 0.26; handR.position.z = 0.02 - s * amp * 0.26;
+
+      // A bounce on every step while walking; a slow breath when standing.
+      const bob = moving ? Math.abs(Math.sin(beat)) * 0.06 * run : Math.sin(t * 1.6) * 0.02;
       head.position.y = baseHeadY + bob;
       body.position.y = baseBodyY + bob * 0.5;
       shoulders.position.y = 1.72 + bob * 0.5;
       bodyCap.position.y = 0.74 + bob * 0.35;
-      head.rotation.z = moving ? Math.sin(t * 4.5) * 0.03 : Math.sin(t * 0.9) * 0.02;
+      // the head sways with the step, and tips a little to one side at rest
+      head.rotation.z = moving ? Math.sin(beat * 0.5) * 0.045 : Math.sin(t * 0.8) * 0.035;
+      head.rotation.x = moving ? 0.05 * run : Math.sin(t * 0.55 + 1.3) * 0.02;
+
+      // Blink: shut for a tenth of a second, every three to five seconds, on a
+      // rhythm that is each figure's own so a room of people does not blink
+      // in unison.
+      const cycle = (t + blinkPhase) % blinkEvery;
+      const shut = cycle < 0.11 || (cycle > 0.3 && cycle < 0.38 && doubleBlink);
+      const want = shut ? faceShut : faceOpen;
+      if (faceMat.map !== want) { faceMat.map = want; }
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// The hairline.
+// Hair.
 //
-// Coordinates in here are the pre-scale ones the styles were authored in (a
-// 0.63 skull), because the whole hair group rides in a scaled child of the
-// head. The blush marks — which are the face, now that there are no drawn eyes
-// — sit at about y = 0.02 in this space. Nothing may hang below HAIRLINE at the
-// front, or the face ends up inside the hair and the character loses its
-// expression entirely.
-const HAIRLINE = 0.24;
+// Coordinates in here are in a space where the skull has radius 0.63 (the
+// whole hair group rides in a scaled child of the head). The eyes sit at about
+// y = -0.02 and the brow at about y = 0.14 in this space, so nothing at the
+// front may hang below FRINGE_FLOOR or the face ends up inside the hair.
+//
+// Every style is the same three ideas, which is what makes them read as hair
+// rather than as a helmet:
+//
+//   1. a cap that is clearly bigger than the skull, so the hair has volume and
+//      throws its own outline,
+//   2. a fringe made of separate rounded tufts along the hairline, so the edge
+//      over the forehead is scalloped instead of a straight cut,
+//   3. one or two pieces that break the silhouette: a cowlick, a bun, tails.
+// ---------------------------------------------------------------------------
+const FRINGE_FLOOR = 0.2;
+const CAP_R = 0.705;
+
+/** A rounded lump of hair: a sphere, squashed and turned. */
+function tuft(mat, x, y, z, sx, sy, sz, rz = 0, rx = 0, r = 0.2) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat);
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  m.rotation.set(rx, 0, rz);
+  return m;
+}
+
+/**
+ * A row of tufts along the front hairline.
+ * `drop` is how far each one hangs (in order, left to right as you face the
+ * figure); the row follows the curve of the forehead.
+ */
+function fringe(head, mat, drops, o = {}) {
+  const n = drops.length;
+  const span = o.span ?? 1.5;                 // radians of forehead covered
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0 : i / (n - 1) - 0.5;
+    const ang = t * span;
+    const drop = drops[i];
+    const r = 0.6;
+    const y = Math.max(0.47 - drop * 0.5, FRINGE_FLOOR + 0.15 * drop);
+    head.add(tuft(mat,
+      Math.sin(ang) * r, y, Math.cos(ang) * r * 0.94,
+      (o.width ?? 1.0), 0.62 + drop * 1.1, 0.62,
+      -ang * 0.35 + (o.sweep ?? 0), 0.25, 0.19));
+  }
+}
 
 function addHair(head, a, hairMat, M) {
   const style = a.hairStyle ?? 'crop';
+  // under a hat, anything that stands up off the crown would poke through it
+  const hat = a.accessory === 'beanie';
   if (style === 'shaved') return addShaved(head, a, M);
 
-  // Every style is built on this. The skull is radius 0.63 in this space and
-  // the face plane sits at z = 0.585 — so a cap sphere of radius 0.66 that
-  // sweeps past the equator passes *in front of* the face at z = 0.66, which is
-  // exactly why the character was appearing with its features inside its own
-  // hair. The cap therefore stops at the hairline, and any style that needs
-  // length gets it from separate pieces at the back and sides.
-  head.add(capPiece(hairMat, 0.665, Math.PI * 0.40));      // crown, front-safe
-  head.add(backPiece(hairMat, 0.675, Math.PI * 0.38, Math.PI * 0.34));
+  // The cap: over the top and down the back to the nape, stopping above the
+  // brow at the front. theta = PI..2PI is the rear half in three's sphere
+  // winding, so the back piece can come low without ever crossing the face.
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(CAP_R, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.40), hairMat);
+  crown.position.y = 0.035;
+  const back = new THREE.Mesh(
+    new THREE.SphereGeometry(CAP_R + 0.008, 20, 10, Math.PI, Math.PI, Math.PI * 0.38, Math.PI * 0.36), hairMat);
+  back.position.y = 0.035;
+  head.add(crown, back);
+  // sideburns: a small lock in front of each ear closes the gap between the
+  // cap and the cheek, which is where a bare skull used to show through
+  for (const s of [-1, 1]) head.add(tuft(hairMat, s * 0.62, 0.12, 0.14, 0.55, 1.25, 1.0, 0, 0, 0.22));
 
   switch (style) {
-    case 'crop': return addCrop(head, hairMat);
+    case 'crop': return addCrop(head, hairMat, hat);
     case 'bob': return addBob(head, hairMat);
-    case 'bun': return addBun(head, hairMat, M);
-    case 'curls': return addCurls(head, hairMat);
+    case 'bun': return addBun(head, hairMat, M, hat);
+    case 'curls': return addCurls(head, hairMat, hat);
     case 'long': return addLong(head, hairMat);
+    case 'tails': return addTails(head, hairMat, M);
+    case 'puffs': return addPuffs(head, hairMat, hat);
     default: return undefined;
   }
 }
 
-/** The crown: a cap that stops above the brow all the way round. */
-function capPiece(mat, r, phi) {
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 12, 0, Math.PI * 2, 0, phi), mat);
-  cap.position.y = 0.04;
-  return cap;
-}
-
-/**
- * The back and sides, which may safely come lower because nothing is there.
- * theta = PI..2PI is the rear half in three's sphere winding, so this covers
- * the occiput without ever crossing the face.
- */
-function backPiece(mat, r, phiStart, phiLength) {
-  const back = new THREE.Mesh(
-    new THREE.SphereGeometry(r, 18, 10, Math.PI, Math.PI, phiStart, phiLength), mat);
-  back.position.y = 0.04;
-  return back;
-}
-
-function addCrop(head, mat) {
-  // a short swept fringe sitting on the hairline, never below it
-  const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.17, 0.2), mat);
-  fringe.position.set(0.05, 0.30, 0.5);
-  fringe.rotation.set(0.26, 0.06, -0.07);
-  head.add(fringe);
-  const wedge = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), mat);
-  wedge.scale.set(1.5, 0.5, 0.7);
-  wedge.position.set(-0.1, 0.36, 0.36);
-  head.add(wedge);
+function addCrop(head, mat, hat) {
+  // swept to one side, shortest at the parting
+  fringe(head, mat, [0.5, 0.42, 0.3, 0.18, 0.1], { sweep: -0.28, span: 1.55 });
+  if (hat) return;
+  // the cowlick that never lies flat
+  head.add(tuft(mat, 0.1, 0.74, -0.02, 0.5, 1.15, 0.5, -0.5, 0, 0.16));
+  head.add(tuft(mat, -0.02, 0.72, -0.08, 0.45, 0.9, 0.45, 0.35, 0, 0.14));
 }
 
 function addBob(head, mat) {
-  // length down the sides, kept behind the cheek line
+  // a blunt fringe straight across, and length to the jaw
+  fringe(head, mat, [0.42, 0.5, 0.52, 0.52, 0.5, 0.42], { span: 1.62, width: 0.95 });
   for (const s of [-1, 1]) {
-    const side = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), mat);
-    side.scale.set(0.46, 1.55, 0.86);
-    side.position.set(s * 0.6, -0.16, -0.08);
-    head.add(side);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mat);
-    tip.position.set(s * 0.58, -0.5, -0.06);
-    head.add(tip);
+    head.add(tuft(mat, s * 0.62, -0.14, -0.02, 0.5, 1.7, 0.95, 0, 0, 0.3));
+    head.add(tuft(mat, s * 0.56, -0.5, 0.04, 0.9, 0.8, 0.9, 0, 0, 0.2));     // the curl-under
   }
-  const back = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 10), mat);
-  back.scale.set(1.02, 1.2, 0.72);
-  back.position.set(0, -0.2, -0.3);
-  head.add(back);
-  // a centre-parted fringe: two soft sweeps that open away from the face
-  // Raised and pulled back: rotating a flattened ellipsoid grows its vertical
-  // extent, which is how this one crept down over the face despite its centre
-  // sitting well above the hairline.
-  for (const s of [-1, 1]) {
-    const sweep = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), mat);
-    sweep.scale.set(1.02, 0.36, 0.62);
-    sweep.position.set(s * 0.27, 0.42, 0.34);
-    sweep.rotation.z = -s * 0.26;
-    head.add(sweep);
-  }
+  head.add(tuft(mat, 0, -0.2, -0.32, 1.06, 1.25, 0.72, 0, 0, 0.44));
 }
 
-function addBun(head, mat, M) {
-  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.29, 14, 12), mat);
-  bun.position.set(0, 0.48, -0.4);
-  head.add(bun);
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.05, 8, 16),
-    M('#a8452f', { roughness: 0.85 }));
-  band.position.set(0, 0.36, -0.34);
-  band.rotation.x = 1.15;
+function addBun(head, mat, M, hat) {
+  // a top-knot, right on the crown (or low at the back, under a hat), with a
+  // band in the lab's violet
+  const by = hat ? 0.1 : 0.86, bz = hat ? -0.78 : -0.1;
+  head.add(tuft(mat, 0, by, bz, 1, 0.92, 1, 0, 0, 0.27));
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.05, 8, 16), M('#9e6fd8', { roughness: 0.85 }));
+  band.position.set(0, hat ? 0.1 : 0.69, hat ? -0.62 : -0.08);
+  band.rotation.x = hat ? 0 : Math.PI / 2;
   head.add(band);
-  // loose strands either side of the face, tucked back behind the ears
-  for (const s of [-1, 1]) {
-    const strand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), mat);
-    strand.scale.set(0.5, 1.5, 0.6);
-    strand.position.set(s * 0.6, -0.06, -0.14);
-    head.add(strand);
-  }
+  // a centre parting, and two loose strands in front of the ears
+  fringe(head, mat, [0.36, 0.14, 0.14, 0.36], { span: 1.5 });
+  for (const s of [-1, 1]) head.add(tuft(mat, s * 0.6, -0.12, 0.14, 0.42, 1.5, 0.55, s * 0.08, 0, 0.16));
 }
 
-function addCurls(head, mat) {
-  // Curls sat in a ring that reached below the brow. They now sit *on* the
-  // hairline: the front ones start higher than the back ones, which is how a
-  // curly hairline actually falls anyway.
-  for (let i = 0; i < 18; i++) {
-    const ang = (i / 18) * Math.PI * 2;
-    const front = Math.sin(ang) > 0.1;
-    const ring = i % 2 ? 0.55 : 0.42;
-    const base = front ? 0.34 : 0.12;
-    const curl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), mat);
-    curl.position.set(
-      Math.cos(ang) * ring,
-      base + (i % 3) * 0.13,
-      Math.sin(ang) * ring * (front ? 0.8 : 0.95));
-    head.add(curl);
+function addCurls(head, mat, hat) {
+  // Two staggered rings and a top, all the same size: regular enough to read
+  // as curls, uneven enough not to read as a ball.
+  const ring = (n, radius, y, r, phase) => {
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + phase;
+      const front = Math.cos(ang) > 0.25;                 // z forward
+      head.add(tuft(mat,
+        Math.sin(ang) * radius, front ? Math.max(y, 0.36) : y, Math.cos(ang) * radius * (front ? 0.86 : 1),
+        1, 1, 1, 0, 0, r));
+    }
+  };
+  ring(11, 0.6, 0.2, 0.21, 0);
+  if (!hat) {
+    ring(9, 0.45, 0.52, 0.22, 0.35);
+    ring(5, 0.22, 0.74, 0.21, 0.1);
   }
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), mat);
-  crown.position.set(0, 0.52, -0.06);
-  head.add(crown);
+  // and down the back
+  for (const x of [-0.34, 0, 0.34]) head.add(tuft(mat, x, -0.12, -0.56, 1, 1, 0.9, 0, 0, 0.21));
 }
 
 function addLong(head, mat) {
+  // a soft side-swept fringe, and one curtain down the back with two falls
+  fringe(head, mat, [0.2, 0.3, 0.44, 0.52, 0.4], { sweep: 0.26, span: 1.55 });
+  head.add(tuft(mat, 0, -0.52, -0.4, 1.12, 1.9, 0.55, 0, 0, 0.44));
+  head.add(tuft(mat, 0, -1.2, -0.42, 1.2, 0.7, 0.6, 0, 0, 0.36));          // the rounded end
   for (const s of [-1, 1]) {
-    const fall = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.4, 0.3), mat);
-    fall.position.set(s * 0.62, -0.62, -0.14);
-    fall.rotation.z = s * 0.03;
-    head.add(fall);
-    const round = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), mat);
-    round.position.set(s * 0.62, -1.3, -0.14);
-    head.add(round);
+    head.add(tuft(mat, s * 0.62, -0.42, -0.06, 0.55, 2.6, 0.75, s * 0.04, 0, 0.26));
+    head.add(tuft(mat, s * 0.6, -1.06, -0.04, 0.8, 0.8, 0.8, 0, 0, 0.19));
   }
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.94, 1.3, 0.3), mat);
-  back.position.set(0, -0.52, -0.42);
-  head.add(back);
-  const backEnd = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 8), mat);
-  backEnd.scale.set(1, 0.5, 0.62);
-  backEnd.position.set(0, -1.14, -0.42);
-  head.add(backEnd);
-  // a soft side parting that stops at the temple
-  const part = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), mat);
-  part.scale.set(1.18, 0.36, 0.56);
-  part.position.set(-0.12, 0.42, 0.32);
-  part.rotation.z = 0.2;
-  head.add(part);
+}
+
+function addTails(head, mat, M) {
+  // two low tails that swing out from behind the ears, tied in cyan
+  fringe(head, mat, [0.44, 0.34, 0.28, 0.34, 0.44], { span: 1.58 });
+  const tie = M('#3fc8d8', { roughness: 0.85 });
+  for (const s of [-1, 1]) {
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), tie);
+    knot.position.set(s * 0.7, -0.08, -0.16);
+    head.add(knot);
+    head.add(tuft(mat, s * 0.86, -0.34, -0.2, 0.75, 1.5, 0.75, s * 0.42, 0, 0.24));
+    head.add(tuft(mat, s * 0.98, -0.7, -0.2, 0.6, 0.9, 0.6, s * 0.3, 0, 0.19));
+  }
+}
+
+function addPuffs(head, mat, hat) {
+  // two round puffs high on the head, like ears on a soft toy
+  fringe(head, mat, [0.3, 0.4, 0.44, 0.4, 0.3], { span: 1.5 });
+  // under a hat they sit low, behind the ears
+  for (const s of [-1, 1]) {
+    head.add(hat ? tuft(mat, s * 0.62, -0.2, -0.4, 1, 1, 1, 0, 0, 0.26)
+      : tuft(mat, s * 0.52, 0.72, -0.08, 1, 1, 1, 0, 0, 0.3));
+  }
 }
 
 function addShaved(head, a, M) {
   const mat = M(shade(a.hairColor, 0.1), { roughness: 1 });
-  head.add(capPiece(mat, 0.648, Math.PI * 0.34));
-  head.add(backPiece(mat, 0.652, Math.PI * 0.32, Math.PI * 0.3));
-  for (const sx of [-1, 1]) {
-    const temple = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), mat);
-    temple.scale.set(0.3, 0.6, 0.78);
-    temple.position.set(sx * 0.55, 0.14, -0.12);
-    head.add(temple);
-  }
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.648, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.36), mat);
+  crown.position.y = 0.04;
+  const back = new THREE.Mesh(new THREE.SphereGeometry(0.652, 18, 10, Math.PI, Math.PI, Math.PI * 0.34, Math.PI * 0.3), mat);
+  back.position.y = 0.04;
+  head.add(crown, back);
+  for (const sx of [-1, 1]) head.add(tuft(mat, sx * 0.55, 0.14, -0.12, 0.3, 0.6, 0.78, 0, 0, 0.3));
 }
 
 function addAccessory(head, group, a, M, skinMat, b) {
@@ -359,15 +412,15 @@ function addAccessory(head, group, a, M, skinMat, b) {
       const frame = M('#22262b', { roughness: 0.4 });
       for (const s of [-1, 1]) {
         const lens = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.026, 6, 16), frame);
-        lens.position.set(s * 0.19, 0.06, 0.56);
+        lens.position.set(s * 0.2, 0.0, 0.6);
         head.add(lens);
         const glass = new THREE.Mesh(new THREE.CircleGeometry(0.16, 14),
           M('#cfe6ee', { opacity: 0.28, roughness: 0.15 }));
-        glass.position.set(s * 0.19, 0.06, 0.555);
+        glass.position.set(s * 0.2, 0.0, 0.595);
         head.add(glass);
       }
       const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.026, 0.026), frame);
-      bridge.position.set(0, 0.06, 0.57); head.add(bridge);
+      bridge.position.set(0, 0.0, 0.62); head.add(bridge);
       break;
     }
     case 'scarf': {
@@ -382,22 +435,22 @@ function addAccessory(head, group, a, M, skinMat, b) {
     case 'beanie': {
       const beanieMat = M(shade(a.coat, 0.22), { roughness: 1 });
       const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.68, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), beanieMat);
-      cap.position.y = 0.1; head.add(cap);
-      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 18), beanieMat);
-      brim.position.y = 0.11; brim.rotation.x = Math.PI / 2; head.add(brim);
+        new THREE.SphereGeometry(0.8, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), beanieMat);
+      cap.position.y = 0.16; head.add(cap);
+      const brim = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.1, 8, 18), beanieMat);
+      brim.position.y = 0.26; brim.rotation.x = Math.PI / 2; head.add(brim);
       const pom = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), M('#e8e2d4', { roughness: 1 }));
-      pom.position.y = 0.74; head.add(pom);
+      pom.position.y = 0.98; head.add(pom);
       break;
     }
     case 'headphones': {
       const shellMat = M('#2b2f34', { roughness: 0.5 });
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.055, 8, 18, Math.PI), shellMat);
-      band.position.y = 0.16; band.rotation.z = Math.PI / 2; band.rotation.y = Math.PI / 2;
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.055, 8, 18, Math.PI), shellMat);
+      band.position.y = 0.1; band.rotation.z = Math.PI / 2; band.rotation.y = Math.PI / 2;
       head.add(band);
       for (const s of [-1, 1]) {
         const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.14, 12), shellMat);
-        cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.62, 0.02, 0);
+        cup.rotation.z = Math.PI / 2; cup.position.set(s * 0.7, 0.0, 0);
         head.add(cup);
       }
       break;
@@ -406,7 +459,7 @@ function addAccessory(head, group, a, M, skinMat, b) {
       // Front-of-house, and nobody else in the building wears one. Worn with a
       // colour that is deliberately outside the creator's coat palette, so the
       // Curator can never be mistaken for a visitor.
-      const apronMat = M('#2e6152', { roughness: 0.98 });
+      const apronMat = M('#b9e3b0', { roughness: 0.98 });
       const bib = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.1), apronMat);
       bib.position.set(0, 1.5, 0.52 * b.body);
       const skirt = new THREE.Mesh(
@@ -423,18 +476,17 @@ function addAccessory(head, group, a, M, skinMat, b) {
       group.add(bib, skirt, strap(-1), strap(1), tie);
 
       const beardM = M(a.hairColor, { roughness: 1 });
-      const bd = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.8, 9), beardM);
-      bd.position.set(0, -0.4, 0.24); bd.rotation.x = 0.16;
+      const bd = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), beardM);
+      bd.position.set(0, -0.36, 0.28); bd.scale.set(1.05, 0.8, 0.62);
       head.add(bd);
       break;
     }
     case 'beard': {
       const beardMat = M(a.hairColor, { roughness: 1 });
-      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.86, 9), beardMat);
-      beard.position.set(0, -0.42, 0.24); beard.rotation.x = 0.16;
+      // a rounded beard that follows the jaw, rather than a cone hung off it
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), beardMat);
+      beard.position.set(0, -0.36, 0.28); beard.scale.set(1.08, 0.82, 0.62);
       head.add(beard);
-      const mous = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.1), beardMat);
-      mous.position.set(0, -0.1, 0.54); head.add(mous);
       break;
     }
     default: break;
@@ -442,50 +494,60 @@ function addAccessory(head, group, a, M, skinMat, b) {
 }
 
 // ---------------------------------------------------------------------------
-/** The painted face — eyes, cheeks, mouth, drawn once per character. */
-export function faceTexture(a) {
-  // 128px rather than 256: a chibi face is never more than ~90 screen pixels
-  // tall at this camera distance, and five of these are generated at startup.
-  const c = document.createElement('canvas'); c.width = c.height = 128;
+/**
+ * The painted face: two eyes, two cheeks, a mouth. Drawn once per character,
+ * once with the eyes open and once shut (for the blink).
+ *
+ * What makes a face like this read as cute is placement more than drawing:
+ *
+ *   · the eyes sit *below* the middle of the head and wide apart, which is the
+ *     proportion of a small child or a soft toy,
+ *   · they are simple dark ovals, taller than wide, with one highlight each,
+ *     both on the same side so the figure seems to look at something,
+ *   · the blush sits under and outside the eyes, not on top of them,
+ *   · the mouth is small and close under the eye line.
+ *
+ * Everything is drawn in whole, hard-edged shapes with no soft gradients,
+ * because the building is rendered as pixel art and a soft edge turns to
+ * speckle when it is snapped to the palette.
+ */
+export function faceTexture(a, shut = false) {
+  const S = 256;
+  const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
-  g.clearRect(0, 0, 128, 128);
+  g.clearRect(0, 0, S, S);
 
-  // No eyes.
-  //
-  // There were drawn eyes here — a white sclera with a dark iris — and they
-  // were the worst thing on the model. Part of that was a plain bug: the iris
-  // had been enlarged far more than the sclera, leaving the white as a thin
-  // crescent rim that read as a stray highlight rather than an eye. But fixing
-  // the ratio only got them back to *acceptable*, and acceptable eyes at ninety
-  // screen pixels are still the feature everybody looks at and nobody likes.
-  //
-  // So the face is blush and a mouth. This is the oldest trick in soft-toy
-  // design: give the viewer two warm marks in roughly the right place and they
-  // will read a face into it, and the face they read is friendlier than any you
-  // could draw. It also survives every skin tone, every hair style and every
-  // distance without ever landing in the uncanny valley.
-  //
-  // To put eyes back, draw them here — nothing else in the file depends on
-  // their absence.
-  // Raised from y = 72 to 66 so they sit clearly in the eye zone rather than
-  // down on the cheek, well below any hairline. Colour is a choice now — these
-  // marks are the whole face, so they should be yours.
-  const blush = a.blush ?? '#d66a5e';
-  g.fillStyle = rgba(blush, 0.44);
-  g.beginPath(); g.ellipse(34, 66, 13.5, 9.5, 0, 0, 7); g.fill();
-  g.beginPath(); g.ellipse(94, 66, 13.5, 9.5, 0, 0, 7); g.fill();
+  const EYE_Y = 138, EYE_X = 50;            // from the centre line
+  const ink = '#2b1d2b';
 
-  // a softer second pass inside each, so they are a bloom of colour rather
-  // than a flat sticker
-  g.fillStyle = rgba(shade(blush, -0.12), 0.28);
-  g.beginPath(); g.ellipse(34, 66, 8.5, 6, 0, 0, 7); g.fill();
-  g.beginPath(); g.ellipse(94, 66, 8.5, 6, 0, 0, 7); g.fill();
+  // cheeks first, so the eyes sit on top where they overlap
+  g.fillStyle = a.blush ?? '#ef93a4';
+  g.globalAlpha = 0.9;
+  for (const s of [-1, 1]) {
+    g.beginPath(); g.ellipse(128 + s * 80, EYE_Y + 34, 22, 13, 0, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
 
-  // A small, high mouth. Low and wide it reads as a grimace; small and set
-  // just under the blush line it reads as pleased about something.
-  g.strokeStyle = 'rgba(122,58,44,0.85)';
-  g.lineWidth = 3.4; g.lineCap = 'round';
-  g.beginPath(); g.arc(64, 80, 6.5, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+  g.fillStyle = ink; g.strokeStyle = ink; g.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    const x = 128 + s * EYE_X;
+    if (shut) {
+      // a soft downward curve: eyes closed in a smile, not a flat dash
+      g.lineWidth = 8;
+      g.beginPath(); g.arc(x, EYE_Y - 6, 17, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    } else {
+      g.beginPath(); g.ellipse(x, EYE_Y, 17, 23, 0, 0, 7); g.fill();
+      // the highlight, upper left on both
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(x - 5, EYE_Y - 9, 7, 0, 7); g.fill();
+      g.beginPath(); g.arc(x + 6, EYE_Y + 9, 3, 0, 7); g.fill();
+      g.fillStyle = ink;
+    }
+  }
+
+  // a small smile, close under the eyes
+  g.lineWidth = 7;
+  g.beginPath(); g.arc(128, EYE_Y + 24, 12, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
 
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
