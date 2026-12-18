@@ -1,6 +1,8 @@
 # Lab todo board
 
-The unlisted page at `?mode=todos` reads and writes `lab.projects`, `lab.todos`, `lab.people` and `lab.todo_assignees` directly from the
+The unlisted pages at `?mode=todos` (projects and todos) and `?mode=timeline`
+(what is scheduled, in `lab.events`) read and write `lab.projects`, `lab.todos`,
+`lab.people`, `lab.todo_assignees` and `lab.events` directly from the
 browser. A browser cannot open a Postgres connection, so
 [PostgREST](https://postgrest.org) runs beside Postgres on the lab machine and
 serves the tables over HTTP on port 3000. No code of ours runs there.
@@ -28,6 +30,7 @@ They are set in `ENDPOINTS` at the top of `src/todos/TodoBoard.js`.
    psql -h 192.168.137.1 -U postgres -f db/002_keys.sql
    psql -h 192.168.137.1 -U postgres -f db/003_people.sql
    psql -h 192.168.137.1 -U postgres -f db/004_live.sql
+   psql -h 192.168.137.1 -U postgres -f db/005_events.sql
    ```
 
 2. Download `postgrest-vX.Y.Z-windows-x64.zip` from
@@ -58,7 +61,7 @@ Check it: `curl https://desktop-d7ungo1.tail30fcd7.ts.net/todos`.
 
 ## Security
 
-`web_anon` can read, add, edit and delete projects, todos and people, and do nothing else. Anyone who
+`web_anon` can read, add, edit and delete projects, todos, people and events, and do nothing else. Anyone who
 can reach port 3000 can do the same. Keep the port off the public internet.
 
 ## Identifiers

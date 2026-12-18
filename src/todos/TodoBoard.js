@@ -30,30 +30,71 @@
 // moved. So edits, deletes and additions from anywhere show up on their own.
 // -----------------------------------------------------------------------------
 
+import { C } from '../brand.js';
+import { tileStrip } from '../ui/mosaic.js';
+
 export const ENDPOINTS = [
   { label: 'Via Tailscale', url: 'https://desktop-d7ungo1.tail30fcd7.ts.net' },
   { label: 'In the lab',    url: 'http://192.168.137.1:3000' },
 ].filter((ep) => location.protocol === 'http:' || ep.url.startsWith('https:'));
 
 const STATUSES = [
-  { id: 'todo',  title: 'To do',  accent: '#4f7d93' },
-  { id: 'doing', title: 'Doing',  accent: '#c9822f' },
-  { id: 'done',  title: 'Done',   accent: '#5e8a6a' },
+  { id: 'todo',  title: 'To do',  accent: C.royal },
+  { id: 'doing', title: 'Doing',  accent: C.yellow },
+  { id: 'done',  title: 'Done',   accent: C.mint },
 ];
 const NEXT = { todo: 'doing', doing: 'done', done: 'todo' };
 
-/** The site's palette, offered when choosing a project's colour. */
-const COLORS = ['#4f7d93', '#b4547e', '#8a5aa0', '#5e8a6a', '#c9822f', '#a8432d', '#5d5346'];
+/** The logo's colours (src/brand.js), offered when choosing a colour. */
+export const COLORS = [C.royal, C.violet, C.cyan, C.mint, C.yellow, C.ink];
 
-const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+/**
+ * Colours picked before the site took on the logo's palette, shown as the
+ * logo colour closest in meaning (ZEPHYR, ATLAS and DAEDALUS get the colours
+ * the main page gives them). The stored value is left alone until the record
+ * is next saved, when the form writes the new one.
+ */
+const LEGACY = {
+  '#4f7d93': C.cyan, '#b4547e': C.violet, '#8a5aa0': C.mint, '#5e8a6a': C.royal,
+  '#c9822f': C.yellow, '#a8432d': C.royal, '#5d5346': C.ink,
+};
+export const brand = (hex) => LEGACY[String(hex).toLowerCase()] || hex;
 
-const esc = (s) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+/** Every `color` in what the database sent, in the logo's palette. */
+export function recolor(x) {
+  if (Array.isArray(x)) x.forEach(recolor);
+  else if (x && typeof x === 'object') {
+    for (const [k, v] of Object.entries(x)) {
+      if (k === 'color' && typeof v === 'string') x[k] = brand(v);
+      else if (v && typeof v === 'object') recolor(v);
+    }
+  }
+  return x;
+}
+
+/** Text that reads on a colour: cream on the dark ones (royal, ink), ink on the rest. */
+export function on(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.15 ? C.cream : C.ink;
+}
+
+/** A row of logo tiles as a CSS background, for above a heading (as on the main page). */
+export const strip = (seed) => `--strip:url(${tileStrip(seed)})`;
+
+export const esc = (s) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 /** "Ahmad" -> "A", "Ahmad Ramadan" -> "AR". */
-const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const today = () => new Date().toISOString().slice(0, 10);
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+/** Links between the lab-only pages, for the top bar. */
+export const labNav = (on) => `
+  <nav class="p-nav t-nav">
+    <a href="?mode=todos"${on === 'todos' ? ' class="on"' : ''}>Projects</a>
+    <a href="?mode=timeline"${on === 'timeline' ? ' class="on"' : ''}>Timeline</a>
+  </nav>`;
 
 /** Resolves to the first endpoint that answers, or rejects if none do. */
 async function pickEndpoint(timeout = 12000) {
@@ -88,11 +129,10 @@ function progress(todos) {
 
 /** Paint a .t-fill element for a percentage, in the project's colour. Width and colour transition in CSS. */
 function paintFill(fill, pct, color) {
-  const c = hexRgb(color);
   fill.style.width = `${pct}%`;
-  fill.style.backgroundColor = rgba(c, 0.22);
-  fill.style.borderRightColor = rgba(c, 0.75);
-  fill.style.borderRightWidth = pct > 0 && pct < 100 ? '2px' : '0';   // an edge only while it is filling
+  fill.style.backgroundColor = `color-mix(in srgb, ${color} 42%, ${C.cream})`;   // light enough for ink on top
+  fill.style.borderRightColor = color;
+  fill.style.borderRightWidth = pct > 0 && pct < 100 ? '4px' : '0';   // an edge only while it is filling
 }
 
 export class TodoBoard {
@@ -130,8 +170,10 @@ export class TodoBoard {
     this._live();
   }
 
+  get stylesheets() { return ['./src/styles/plain.css', './src/styles/todos.css']; }
+
   _stylesheets() {
-    for (const href of ['./src/styles/plain.css', './src/styles/todos.css']) {
+    for (const href of this.stylesheets) {
       if (document.querySelector(`link[href="${href}"]`)) continue;
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -147,14 +189,15 @@ export class TodoBoard {
           <img src="./assets/logo.png" alt="" />
           <span>Analogue Intelligence Lab</span>
         </a>
+        ${labNav('todos')}
         <span class="t-conn" data-state="probing">Connecting…</span>
       </header>
 
       <section class="p-section t-head">
-        <p class="p-kicker">Lab only</p>
-        <div class="t-head-row">
+        <div class="t-head-row" style="${strip(11)}">
           <h1>Projects</h1>
-          <button class="t-btn" type="button" data-new-project disabled>+ New project</button>
+          <span class="t-tag">Lab only</span>
+          <button class="t-btn" type="button" data-new-project data-needs-db disabled>+ New project</button>
         </div>
         <p class="t-hint">Drag a block to reorder. Click it to see its todos. People and what they are on are on the right.</p>
         <div class="t-error" hidden>
@@ -169,7 +212,7 @@ export class TodoBoard {
         <aside class="t-people" aria-label="People">
           <div class="t-people-head">
             <h2>People</h2>
-            <button class="t-btn small ghost" type="button" data-new-person disabled>+ Add</button>
+            <button class="t-btn small ghost" type="button" data-new-person data-needs-db disabled>+ Add</button>
           </div>
           <div class="t-people-list"></div>
         </aside>
@@ -195,8 +238,7 @@ export class TodoBoard {
       const host = new URL(this.api.url).hostname;
       this.connLabel = `${this.api.label} · ${/^[\d.]+$/.test(host) ? host : host.split('.')[0]}`;
       conn.textContent = this.connLabel;
-      this.el.querySelector('[data-new-project]').disabled = false;
-      this.el.querySelector('[data-new-person]').disabled = false;
+      this.el.querySelectorAll('[data-needs-db]').forEach((b) => { b.disabled = false; });
       this.connecting = false;
       await this._refresh();
     } catch (e) {
@@ -246,14 +288,7 @@ export class TodoBoard {
   async _refresh() {
     if (!this.api) return;
     try {
-      // One after another, not in parallel: concurrent requests can race the
-      // browser's local-network-access check (see _req). Each is ~0.1 s.
-      const projects = await this._req('/projects?select=*,todos(*,key,people(id,name,color))&order=position.asc,id.asc&todos.order=due.asc.nullslast,id.asc');
-      const people = await this._req('/people?order=name.asc');
-      const changes = await this._req('/changes?select=version').catch(() => []);   // live updates are optional
-      this.projects = projects;
-      this.people = people;
-      this.version = changes[0]?.version;
+      await this._load();
       this.stale = false;
     } catch (e) {
       // Not fatal on its own: the live poll below retries, and only
@@ -266,6 +301,18 @@ export class TodoBoard {
       return;
     }
     this._render();
+  }
+
+  /** Fetch what the page shows. Subclasses (the timeline) fetch their own. */
+  async _load() {
+    // One after another, not in parallel: concurrent requests can race the
+    // browser's local-network-access check (see _req). Each is ~0.1 s.
+    const projects = await this._req('/projects?select=*,todos(*,key,people(id,name,color))&order=position.asc,id.asc&todos.order=due.asc.nullslast,id.asc');
+    const people = await this._req('/people?order=name.asc');
+    const changes = await this._req('/changes?select=version').catch(() => []);   // live updates are optional
+    this.projects = recolor(projects);
+    this.people = recolor(people);
+    this.version = changes[0]?.version;
   }
 
   _project(id) { return this.projects.find((p) => p.id === id); }
@@ -339,6 +386,7 @@ export class TodoBoard {
   _fillCard(card, p) {
     const { done, total, pct } = progress(p.todos);
     card.style.setProperty('--accent', p.color);
+    card.style.setProperty('--accent-on', on(p.color));
     card.setAttribute('aria-label', `${p.key}, ${p.name}, ${pct}% done`);
     paintFill(card.querySelector('.t-fill'), pct, p.color);
     card.querySelector('.t-body').innerHTML = `
@@ -384,7 +432,7 @@ export class TodoBoard {
   _avatars(people) {
     if (!people?.length) return '';
     return `<span class="t-avs">${people.map((m) =>
-      `<span class="t-av" style="--pc:${m.color}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join('')}</span>`;
+      `<span class="t-av" style="--pc:${m.color}; --pc-on:${on(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`).join('')}</span>`;
   }
 
   /**
@@ -407,7 +455,7 @@ export class TodoBoard {
       const now = open(mine);
       const done = mine.length - now.length;
       return `
-        <section class="t-person" style="--pc:${m.color}">
+        <section class="t-person" style="--pc:${m.color}; --pc-on:${on(m.color)}">
           <button class="t-person-head" type="button" data-edit-person="${m.id}" title="Edit ${esc(m.name)}">
             <span class="t-av big">${esc(initials(m.name))}</span>
             <span class="t-person-name">${esc(m.name)}</span>
@@ -741,6 +789,7 @@ export class TodoBoard {
     }).join('');
 
     this.popupBody.style.setProperty('--accent', p.color);
+    this.popupBody.style.setProperty('--accent-on', on(p.color));
     this.popupBody.innerHTML = `
       <header class="t-popup-head">
         <span class="t-key">${esc(p.key)}</span>
@@ -807,6 +856,7 @@ export class TodoBoard {
         msg.textContent = /projects_key_unique/.test(err.message) ? 'That key is already used by another project.'
           : /projects_key_format/.test(err.message) ? 'The key must be 2 to 6 letters.'
           : /people_name_unique/.test(err.message) ? 'Someone with that name is already here.'
+          : /events_order/.test(err.message) ? 'The end cannot be before the start.'
           : `Could not save: ${err.message}`;
         msg.hidden = false;
       } finally {
@@ -980,7 +1030,7 @@ export class TodoBoard {
     const pick = this.el.querySelector('[data-people-pick]');
     pick.innerHTML = this.people.length
       ? this.people.map((m) => `
-          <label class="t-pick-opt" style="--pc:${m.color}">
+          <label class="t-pick-opt" style="--pc:${m.color}; --pc-on:${on(m.color)}">
             <input type="checkbox" name="person" value="${m.id}" />
             <span><span class="t-av">${esc(initials(m.name))}</span>${esc(m.name)}</span>
           </label>`).join('')

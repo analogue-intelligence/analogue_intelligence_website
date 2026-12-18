@@ -1,0 +1,81 @@
+/* ---------------------------------------------------------------------------
+   timeline.css: the lab timeline (?mode=timeline). Builds on plain.css and
+   todos.css; only the bar of stops lives here. Same rules as the rest: ink
+   lines, flat colour, square corners, no shadows.
+   --------------------------------------------------------------------------- */
+
+.tl-wrap { max-width: 1480px; margin: 0 auto; padding: clamp(26px, 3.4vw, 40px) var(--gutter) 64px; }
+
+.tl-options { display: flex; gap: 18px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 24px; }
+.tl-check { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.tl-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--c-ink); }
+
+/* ----------------------------------------------------------------- the bar
+   auto-fit, like the project blocks: a few stops share a line between them,
+   more of them shrink to make room, and past the minimum the bar wraps. No
+   column gap, so each stop's piece of the line joins up with the next. */
+.tl-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); row-gap: 36px; }
+.tl-node { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0 8px; }
+
+.tl-when { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding-left: 1px; white-space: nowrap; }
+.tl-date, .tl-rel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tl-date { font: 700 13px/1.1 var(--mono); }
+.tl-rel { font-size: 13px; line-height: 1.2; color: var(--ink-soft); }
+.tl-node.now .tl-rel, .tl-node.late .tl-rel { padding: 1px 6px; margin-left: -1px; color: var(--c-ink); font-weight: 700; }
+.tl-node.now .tl-rel { background: var(--c-mint); }
+.tl-node.late .tl-rel { background: var(--c-yellow); }
+
+.tl-axis { position: relative; height: 22px; margin-top: 4px; }
+.tl-axis::before {            /* this stop's piece of the bar */
+  content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 2px; margin-top: -1px; background: var(--c-ink);
+}
+.tl-node:first-child .tl-axis::before { left: 4px; }
+.tl-node:last-child .tl-axis::after {        /* the bar ends in a tile */
+  content: ''; position: absolute; right: -8px; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--c-ink);
+}
+.tl-dot {
+  position: absolute; left: 2px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  background: var(--c); outline: 2px solid var(--c-ink); outline-offset: -2px; box-shadow: 0 0 0 3px var(--paper);
+}
+.tl-todo .tl-dot { border-radius: 50%; background: var(--paper-2); border: 2px solid var(--c-ink); outline: 0; box-sizing: border-box; }
+.tl-todo .tl-dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--c); }
+.tl-node.now .tl-dot { animation: tl-now 1.6s steps(2) infinite; }
+@keyframes tl-now { 50% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--c-ink); } }
+
+/* the card hanging under the stop */
+.tl-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  margin-top: 8px; padding: 12px 13px 13px; min-width: 0;
+  border: 2px solid var(--c-ink); border-top-width: 10px; border-top-color: var(--c);
+  background: var(--paper-2); color: var(--c-ink); text-align: left; text-decoration: none;
+  font: inherit; cursor: pointer; border-radius: 0;
+}
+.tl-card:hover { background: #fff; }
+.tl-card:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 2px; }
+.tl-card .t-key { --accent: var(--c); --accent-on: var(--c-on); margin-bottom: 0; }
+.tl-title {
+  max-width: 100%; font-weight: 700; font-size: 17px; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tl-notes {
+  max-width: 100%; font-size: 14px; line-height: 1.45; color: var(--ink-soft);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tl-sub { font: 12px var(--mono); color: var(--ink-soft); }
+/* a todo's card is dashed, an event's solid: the same difference as the dots */
+.tl-todo .tl-card { border-style: dashed; border-top-style: solid; }
+.tl-node.past { opacity: 0.5; }
+.tl-node.past .tl-title { text-decoration: line-through; text-decoration-color: rgba(13, 13, 17, 0.4); }
+
+.tl-none { margin: 8px 0 0; }
+
+/* "use the project's colour" in the colour picker: an empty tile with a cross */
+.t-swatch-opt.tl-auto span {
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--c-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    var(--paper-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-node.now .tl-dot { animation: none; }
+}

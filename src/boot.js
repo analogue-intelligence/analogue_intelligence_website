@@ -108,10 +108,14 @@ const asked = new URLSearchParams(location.search).get('mode');
 let remembered = null;
 try { remembered = localStorage.getItem(KEY); } catch { /* ignore */ }
 
-// The lab todo board: unlisted, never remembered as a preference.
+// The lab todo board and timeline: unlisted, never remembered as a preference.
 if (asked === 'todos') {
   window.AI_MODE = 'todos';
   document.body.classList.add('mode-page');   // borrow the reading layout
   import('./todos/TodoBoard.js').then(({ TodoBoard }) => new TodoBoard().mount());
+} else if (asked === 'timeline') {
+  window.AI_MODE = 'timeline';
+  document.body.classList.add('mode-page');
+  import('./todos/Timeline.js').then(({ Timeline }) => new Timeline().mount());
 } else if (asked === 'page' || asked === 'building') enter(asked);
 else chooser(remembered);
