@@ -34,11 +34,43 @@ export const PUBLICATIONS = [
   },
   {
     title: 'Distilling Software-Based Art from Source Code Repositories',
-    venue: 'BENEVOL',
+    venue: 'BENEVOL 26',
     status: 'Published',
     project: 'SOFTWARE-BASED_ART',
     area: 'creative-computing',
     links: [{ label: 'Page', href: 'https://maveme.github.io/publications/2026-benevol/' }],
+  },
+  {
+    title:
+      'Fine-Tuning or RAG? An Empirical Evaluation of Text-to-Cypher Translation for Code Graph Analysis',
+    venue: 'SCAM 26',
+    status: 'Published',
+    project: 'CODE_GRAPHS', // TODO: confirm project key
+    area: 'software-engineering',
+    links: [
+      { label: 'DOI', href: '10.1109/SCAM71261.2026.00022}' },
+      { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/scam26-fineTuningLLMs.pdf' },
+    ],
+  },
+  {
+    title:
+      'The Clash of Codes: From Peer-to-Peer Duplication to AI-Generation in Introductory Programming Assignments',
+    venue: 'ICSE-SEET 26',
+    status: 'Published',
+    project: 'GENAI_CS1', // TODO: confirm project key
+    area: 'software-engineering-education',
+    links: [
+      { label: 'DOI', href: 'https://doi.org/10.1145/3786580.3786955' },
+      { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/SEET_26___GPT_Analysis.pdf' },
+    ],
+  },
+  {
+    title: 'GhostEditor: Versioning Creative Coding Sessions',
+    venue: 'SEGA-FSE 26',
+    status: 'Published',
+    project: 'GHOST_EDITOR',
+    area: 'creative-computing',
+    links: [{ label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/sega26-ghost.pdf' }],
   },
   {
     title:
@@ -51,14 +83,6 @@ export const PUBLICATIONS = [
       { label: 'DOI', href: 'https://doi.org/10.1109/MSR66628.2025.00085' },
       { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/MSR25_VST_Plugins.pdf' }
     ],
-  },
-  {
-    title: 'GhostEditor: Versioning Creative Coding Sessions',
-    venue: 'SEGA-FSE 26',
-    status: 'Published',
-    project: 'GHOST_EDITOR',
-    area: 'creative-computing',
-    links: [{ label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/sega26-ghost.pdf' }],
   },
   {
     title: 'The Art of Creating Code-Based Artworks',
@@ -79,30 +103,6 @@ export const PUBLICATIONS = [
     links: [
       { label: 'DOI', href: 'https://doi.org/10.1109/VL/HCC53370.2022.9833148' },
       { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/invisible2022.pdf' }],
-  },
-  {
-    title:
-      'The Clash of Codes: From Peer-to-Peer Duplication to AI-Generation in Introductory Programming Assignments',
-    venue: 'ICSE-SEET 26',
-    status: 'Published',
-    project: 'GENAI_CS1', // TODO: confirm project key
-    area: 'software-engineering-education',
-    links: [
-      { label: 'DOI', href: 'https://doi.org/10.1145/3786580.3786955' },
-      { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/SEET_26___GPT_Analysis.pdf' },
-    ],
-  },
-  {
-    title:
-      'Fine-Tuning or RAG? An Empirical Evaluation of Text-to-Cypher Translation for Code Graph Analysis',
-    venue: 'SCAM 26',
-    status: 'Published',
-    project: 'CODE_GRAPHS', // TODO: confirm project key
-    area: 'software-engineering',
-    links: [
-      { label: 'DOI', href: '10.1109/SCAM71261.2026.00022}' },
-      { label: 'Preprint', href: 'https://maveme.github.io/assets/pdfs/scam26-fineTuningLLMs.pdf' },
-    ],
   },
 ];
 
