@@ -137,6 +137,14 @@ export const SECTIONS = [
         action: { label: 'Ask to be told when', href: 'email' },
         accent: '#f4d23c',
       },
+      {
+        kicker: 'Summer course',
+        title: 'Creative Code, Ink, and the Drawn Line',
+        sub: 'Summer 2027',
+        body: 'Creative coding sits at an unusual intersection, and this course is rare in offering it in a structured academic setting to a mixed audience. \nExplore the use of programming as a tool for artistic expression, visual exploration, and the creation of interactive and physical artefacts.',
+        action: { label: 'More info', href: 'https://vu.nl/en/education/summerschool/creative-code-ink-and-the-drawn-line' },
+        accent: '#9e6fd8',
+      },
     ],
   },
 
