@@ -42,7 +42,7 @@ function href(key) {
 
 /** Royal blue is the one logo colour dark enough to need light text on it. */
 const dark = (hex) => String(hex).toLowerCase() === C.royal;
-const EMAIL_TEXT = EMAIL.replace('mailto:', '');
+const EMAIL_TEXT = 'Contact';//EMAIL.replace('mailto:', '');
 
 export class PlainSite {
   constructor(root = document.getElementById('ui-root')) {
@@ -252,7 +252,7 @@ export class PlainSite {
         <div class="p-contact-inner">
           <h2>${esc(CONTACT.title)}</h2>
           ${CONTACT.body.map((b) => `<p>${esc(b)}</p>`).join('')}
-          <a class="p-mail" href="${EMAIL}">${esc(EMAIL_TEXT)}</a>
+          <a class="p-mail" href="${EMAIL}">${esc('Get in touch')}</a>
         </div>
       </section>`;
   }
